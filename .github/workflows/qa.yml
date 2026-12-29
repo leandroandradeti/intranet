@@ -1,0 +1,72 @@
+name: QA automatizado
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, mbstring
+          coverage: none
+      - run: composer install --no-interaction --prefer-dist
+      - run: vendor/bin/phpunit --configuration phpunit.xml.dist
+
+  playwright:
+    runs-on: ubuntu-latest
+    environment: qa
+    if: ${{ secrets.QA_BASE_URL != '' && secrets.QA_USER != '' && secrets.QA_PASSWORD != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          QA_BASE_URL: ${{ secrets.QA_BASE_URL }}
+          QA_USER: ${{ secrets.QA_USER }}
+          QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+          QA_ADMIN: ${{ secrets.QA_ADMIN }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          if-no-files-found: ignore
+
+  k6:
+    runs-on: ubuntu-latest
+    environment: qa
+    if: ${{ secrets.K6_BASE_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run qa/k6/dashboard-smoke.js
+        env:
+          K6_BASE_URL: ${{ secrets.K6_BASE_URL }}
+          K6_VUS: 5
+          K6_DURATION: 30s
+
+  zap:
+    runs-on: ubuntu-latest
+    environment: qa
+    if: ${{ secrets.ZAP_TARGET_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: OWASP ZAP Baseline
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ secrets.ZAP_TARGET_URL }}
+          rules_file_name: qa/zap/baseline.conf
+          allow_issue_writing: false
+          fail_action: false

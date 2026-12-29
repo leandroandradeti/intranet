@@ -1,0 +1,14 @@
+Options -Indexes
+DirectoryIndex public/index.php
+
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "DENY"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "geolocation=(), camera=(), microphone=(), usb=()"
+Header always set Content-Security-Policy-Report-Only "default-src 'self'; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; img-src 'self' data: blob:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'"
+
+RewriteEngine On
+RewriteRule ^\.(?!well-known(?:/|$)) - [F,L,NC]
+RewriteRule ^(?:app|backups|data|docs|logs|node_modules|qa|scripts|sql|tests|tools|uploads|vendor)(?:/|$) - [F,L,NC]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^([A-Za-z0-9_-]+\.php)$ public/$1 [L]

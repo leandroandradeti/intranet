@@ -1,0 +1,2 @@
+-- Fluxo demonstrativo sem identidades reais.
+-- Este arquivo documenta a estrutura de aprovacao.

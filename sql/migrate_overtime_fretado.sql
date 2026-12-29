@@ -1,0 +1,4 @@
+-- Migração aposentada. Não executar alterações na tabela.
+-- A aplicação não usa mais utiliza_fretado em Horas Extras. Se a coluna existir,
+-- mantenha-a para preservar valores históricos; os fluxos atuais não a consultam
+-- nem a preenchem. Os campos de Troca de Turno permanecem independentes.

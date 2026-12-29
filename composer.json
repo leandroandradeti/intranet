@@ -1,0 +1,12 @@
+{
+  "name": "intranet/qa",
+  "description": "Testes automatizados da Intranet",
+  "require-dev": {
+    "phpunit/phpunit": "^10.5 || ^11.0"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "intranet\\Tests\\": "tests/Unit/"
+    }
+  }
+}
