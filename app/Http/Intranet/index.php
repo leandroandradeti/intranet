@@ -520,17 +520,17 @@ if (isset($_GET["logout"])) {
 }
 
 $statusSistemas = $showDashboardSystemStatus ? getDashboardServiceStatuses($sistemas) : [];
-$sampleIndicatorDefinitions = [
-    'admin' => ['value' => 24, 'detail' => 'Usuários fictícios'],
-    'chamados_ti' => ['value' => 6, 'detail' => 'Abertos · 2 prioritários'],
-    'dashboard' => ['value' => 3, 'detail' => 'Comunicados · 2 em destaque'],
-    'conferencia_expedicao' => ['value' => 12, 'detail' => 'Processos · 3 aguardando'],
+$referenceIndicatorDefinitions = [
+    'admin' => ['value' => null, 'detail' => 'Integração de usuários não configurada'],
+    'chamados_ti' => ['value' => null, 'detail' => 'Chamados aguardando integração'],
+    'dashboard' => ['value' => null, 'detail' => 'Comunicados publicados pela administração'],
+    'conferencia_expedicao' => ['value' => null, 'detail' => 'Indicador aguardando integração'],
     'gestao_ehs' => ['value' => null, 'detail' => 'Inspeções pendentes', 'source' => 'safety'],
-    'impressao_monitor' => ['value' => 10, 'detail' => 'Impressoras · 2 alertas'],
+    'impressao_monitor' => ['value' => null, 'detail' => 'Monitoramento aguardando integração'],
     'ppc_monitor' => ['value' => null, 'detail' => 'NG · inclui críticos', 'source' => 'ppc'],
-    'inv_programacao' => ['value' => 18, 'detail' => 'Faróis · 4 em alerta'],
+    'inv_programacao' => ['value' => null, 'detail' => 'Indicador aguardando integração'],
     'solicitacao_rh' => ['value' => null, 'detail' => 'Solicitações em aprovação', 'source' => 'rh'],
-    'welcome_board' => ['value' => 5, 'detail' => 'Comunicados · 2 nesta semana'],
+    'welcome_board' => ['value' => null, 'detail' => 'Comunicados publicados pela administração'],
 ];
 
 // Função para obter ícone de nível
@@ -674,18 +674,18 @@ $healthLabels = [
         .user-dropdown button.icon:hover { background:#f5f5f5; }
         .btn-logout { display: none; }
 
-        .sample-dialog { width:min(440px, calc(100vw - 32px)); max-width:none; margin:auto; padding:0; border:1px solid #e2e8f0; border-radius:16px; color:#172b4d; box-shadow:0 24px 70px rgba(15, 35, 65, .25); }
-        .sample-dialog::backdrop { background:rgba(13, 30, 52, .55); backdrop-filter:blur(3px); }
-        .sample-dialog-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:20px 22px 12px; }
-        .sample-dialog-title { display:flex; align-items:center; gap:9px; margin:0; color:#173b68; font-size:18px; }
-        .sample-dialog-badge { padding:3px 7px; border-radius:999px; background:#edf4fc; color:#315d91; font-size:10px; font-weight:800; letter-spacing:.04em; }
-        .sample-dialog-close { width:32px; height:32px; border:0; border-radius:8px; background:transparent; color:#69788b; font-size:20px; cursor:pointer; }
-        .sample-dialog-close:hover { background:#f2f5f8; }
-        .sample-dialog-body { padding:0 22px 20px; color:#526174; font-size:14px; line-height:1.6; }
-        .sample-dialog-note { margin-top:12px; padding:11px 12px; border:1px solid #dce8f5; border-radius:10px; background:#f6f9fd; color:#526174; font-size:12px; }
-        .sample-dialog-actions { display:flex; justify-content:flex-end; margin-top:16px; }
-        .sample-dialog-confirm { min-height:38px; padding:8px 15px; border:0; border-radius:8px; background:#0754a6; color:#fff; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
-        .sample-dialog-confirm:hover { background:#06458a; }
+        .account-dialog { width:min(440px, calc(100vw - 32px)); max-width:none; margin:auto; padding:0; border:1px solid #e2e8f0; border-radius:16px; color:#172b4d; box-shadow:0 24px 70px rgba(15, 35, 65, .25); }
+        .account-dialog::backdrop { background:rgba(13, 30, 52, .55); backdrop-filter:blur(3px); }
+        .account-dialog-header { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:20px 22px 12px; }
+        .account-dialog-title { display:flex; align-items:center; gap:9px; margin:0; color:#173b68; font-size:18px; }
+        .account-dialog-badge { padding:3px 7px; border-radius:999px; background:#edf4fc; color:#315d91; font-size:10px; font-weight:800; letter-spacing:.04em; }
+        .account-dialog-close { width:32px; height:32px; border:0; border-radius:8px; background:transparent; color:#69788b; font-size:20px; cursor:pointer; }
+        .account-dialog-close:hover { background:#f2f5f8; }
+        .account-dialog-body { padding:0 22px 20px; color:#526174; font-size:14px; line-height:1.6; }
+        .account-dialog-note { margin-top:12px; padding:11px 12px; border:1px solid #dce8f5; border-radius:10px; background:#f6f9fd; color:#526174; font-size:12px; }
+        .account-dialog-actions { display:flex; justify-content:flex-end; margin-top:16px; }
+        .account-dialog-confirm { min-height:38px; padding:8px 15px; border:0; border-radius:8px; background:#0754a6; color:#fff; font:inherit; font-size:13px; font-weight:650; cursor:pointer; }
+        .account-dialog-confirm:hover { background:#06458a; }
 
         .btn-logout {
             background-color: rgba(255, 255, 255, 0.2);
@@ -1021,16 +1021,9 @@ $healthLabels = [
         .announcement-type.noticia { color: #075aaa; background: #e5f1ff; }
         .announcement-type.comunicado { color: #465267; background: #edf0f5; }
         .announcement-type.urgente { color: #a32b27; background: #ffebe9; }
-        .announcement-type.sample { color: #315d91; background: #edf4fc; }
         .announcement-list { display: grid; gap: 8px; align-content: start; }
-        .announcement-sample-list { flex: 1 1 auto; min-height: 0; display: grid; align-content: start; gap: 8px; overflow-y: auto; scrollbar-width: thin; }
-        .announcement-sample-item { border-left: 3px solid #6b8db7; background: #fff; }
-        .announcement-sample-item .announcement-type { padding: 3px 6px; font-size: 8px; }
-        .announcement-sample-item h3 { margin: 5px 0 3px; font-size: 12px; }
-        .announcement-sample-item p { color: #66758a; font-size: 10px; line-height: 1.4; }
         .announcement-item h3 { margin: 7px 0 5px; font-size: 14px; color: #172b4d; }
         .announcement-empty { color: #687386; padding: 4px 0; font-size: 13px; }
-        .announcement-sample-note { margin: -4px 0 8px; color: #738298; font-size: 10px; }
         .announcement-ticker { position: relative; display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 8px; overflow: hidden; border: 1px solid #d9e6f6; border-radius: 14px; background: linear-gradient(110deg, #eef5ff, #fff 55%, #f4f8ff); }
         .announcement-ticker::before, .announcement-ticker::after { position: absolute; z-index: 1; top: 0; bottom: 0; width: 28px; content: ""; pointer-events: none; }
         .announcement-ticker::before { left: 96px; background: linear-gradient(90deg, #eef5ff, transparent); }
@@ -1091,7 +1084,7 @@ $healthLabels = [
         .indicator-card-safety { --indicator-accent: #2878c7; --indicator-tint: #eaf3ff; --indicator-ink: #15599c; }
         .indicator-card-rh { --indicator-accent: #198253; --indicator-tint: #e9f7ef; --indicator-ink: #146940; }
         .indicator-card-ppc { --indicator-accent: #c47719; --indicator-tint: #fff3df; --indicator-ink: #92550b; }
-        .indicator-card-sample { --indicator-accent: #4775ad; --indicator-tint: #edf4fc; --indicator-ink: #315d91; }
+        .indicator-card-reference { --indicator-accent: #4775ad; --indicator-tint: #edf4fc; --indicator-ink: #315d91; }
         .indicator-card-heading { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 6px; }
         .indicator-card-label { min-width: 0; overflow: hidden; color: #173b68; font-size: 11px; font-weight: 750; line-height: 1.25; text-overflow: ellipsis; white-space: nowrap; }
         .indicator-card-subtitle { display: inline-flex; flex: 0 0 auto; width: fit-content; align-items: center; padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--indicator-accent, #2b73b8) 18%, white); border-radius: 999px; background: var(--indicator-tint, #eaf3ff); color: var(--indicator-ink, #15599c); font-size: 8px; font-weight: 800; letter-spacing: .04em; line-height: 1.3; }
@@ -1103,11 +1096,11 @@ $healthLabels = [
         .indicator-state[data-state="ready"] { color: #198253; }
         .indicator-state[data-state="error"] { color: #9b6670; }
         .indicator-state[data-state="loading"] { color: #7b8798; }
-        .indicator-state[data-state="sample"] { color: #66758a; }
+        .indicator-state[data-state="reference"] { color: #66758a; }
         .indicator-state[data-state="loading"]::before { background: #dba328; }
         .indicator-state[data-state="error"]::before { background: #c47782; }
         .indicator-state[data-state="ready"]::before { background: #35a574; }
-        .indicator-state[data-state="sample"]::before { background: #8aa4c2; }
+        .indicator-state[data-state="reference"]::before { background: #8aa4c2; }
         .integration-note { color: #687386; font-size: 12px; margin-top: 14px; line-height: 1.5; }
 
         .module-toolbar { display: grid; grid-template-columns: 1fr; gap: 11px; margin-bottom: 12px; }
@@ -1192,7 +1185,7 @@ $healthLabels = [
         .announcement-file-preview .announcement-attachment-preview-name { width: calc(100% + 36px); margin: 8px -18px -18px; text-align: center; }
         .announcement-preview-dialog { position: fixed; inset: 0; width: min(1080px, calc(100vw - 32px)); height: min(860px, calc(100dvh - 32px)); max-width: none; max-height: none; margin: auto; padding: 0; overflow: hidden; border: 1px solid rgba(220, 229, 240, .9); border-radius: 18px; background: #fff; color: #172b4d; box-shadow: 0 28px 90px rgba(8, 17, 35, .38); }
         .announcement-preview-dialog::backdrop { background: rgba(12, 22, 39, .64); backdrop-filter: blur(7px); }
-        .sample-module-dialog {
+        .integration-module-dialog {
             position: fixed;
             top: 50%;
             right: auto;
@@ -1210,30 +1203,30 @@ $healthLabels = [
             box-shadow: 0 24px 80px rgba(8, 24, 48, .28);
             transform: translate(-50%, -50%);
         }
-        .sample-module-dialog[open] {
-            animation: sample-module-enter 220ms cubic-bezier(.2, .8, .2, 1) both;
+        .integration-module-dialog[open] {
+            animation: integration-module-enter 220ms cubic-bezier(.2, .8, .2, 1) both;
         }
-        .sample-module-dialog::backdrop {
+        .integration-module-dialog::backdrop {
             background: rgba(12, 22, 39, .58);
             backdrop-filter: blur(5px);
         }
-        .sample-module-dialog[open]::backdrop {
-            animation: sample-module-backdrop-enter 220ms ease-out both;
+        .integration-module-dialog[open]::backdrop {
+            animation: integration-module-backdrop-enter 220ms ease-out both;
         }
-        @keyframes sample-module-enter {
+        @keyframes integration-module-enter {
             from { opacity: 0; transform: translate(-50%, -46%) scale(.96); }
             to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
-        @keyframes sample-module-backdrop-enter {
+        @keyframes integration-module-backdrop-enter {
             from { opacity: 0; }
             to { opacity: 1; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .sample-module-dialog[open],
-            .sample-module-dialog[open]::backdrop { animation: none; }
+            .integration-module-dialog[open],
+            .integration-module-dialog[open]::backdrop { animation: none; }
         }
-        .sample-module-shell { padding: 24px; }
-        .sample-module-eyebrow {
+        .integration-module-shell { padding: 24px; }
+        .integration-module-eyebrow {
             display: inline-flex;
             margin-bottom: 8px;
             padding: 5px 9px;
@@ -1245,10 +1238,10 @@ $healthLabels = [
             text-transform: uppercase;
             letter-spacing: .04em;
         }
-        .sample-module-shell h2 { margin: 0 0 8px; font-size: 22px; }
-        .sample-module-shell p { margin: 0; color: #5d6f85; line-height: 1.55; }
-        .sample-module-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
-        .sample-module-actions button {
+        .integration-module-shell h2 { margin: 0 0 8px; font-size: 22px; }
+        .integration-module-shell p { margin: 0; color: #5d6f85; line-height: 1.55; }
+        .integration-module-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+        .integration-module-actions button {
             min-height: 38px;
             padding: 9px 14px;
             border: 1px solid #d6e1ee;
@@ -1407,23 +1400,23 @@ $healthLabels = [
                     <?php if (isset($_SESSION['nivel']) && $_SESSION['nivel'] == 5): ?>
                         <a class="icon" href="admin_users.php">🧾 <span>Administração</span></a>
                     <?php endif; ?>
-                    <button type="button" class="icon" aria-haspopup="dialog" aria-controls="samplePasswordDialog" onclick="document.getElementById('samplePasswordDialog').showModal()">🔒 <span>Mudar senha</span></button>
+                    <button type="button" class="icon" aria-haspopup="dialog" aria-controls="accountPasswordDialog" onclick="document.getElementById('accountPasswordDialog').showModal()">🔒 <span>Mudar senha</span></button>
                     <div class="separator"></div>
                     <a class="icon" href="?logout=true"> <span>Sair</span></a>
                 </div>
             </div>
         </div>
     </nav>
-    <dialog id="samplePasswordDialog" class="sample-dialog" aria-labelledby="samplePasswordTitle">
-        <div class="sample-dialog-header">
-            <h2 class="sample-dialog-title" id="samplePasswordTitle">🔒 Alteração de senha <span class="sample-dialog-badge">Indisponível</span></h2>
-            <button type="button" class="sample-dialog-close" aria-label="Fechar" onclick="document.getElementById('samplePasswordDialog').close()">×</button>
+    <dialog id="accountPasswordDialog" class="account-dialog" aria-labelledby="accountPasswordTitle">
+        <div class="account-dialog-header">
+            <h2 class="account-dialog-title" id="accountPasswordTitle">🔒 Alteração de senha <span class="account-dialog-badge">Indisponível</span></h2>
+            <button type="button" class="account-dialog-close" aria-label="Fechar" onclick="document.getElementById('accountPasswordDialog').close()">×</button>
         </div>
-        <div class="sample-dialog-body">
+        <div class="account-dialog-body">
             <p>A alteração de senha não está habilitada nesta instalação.</p>
-            <p class="sample-dialog-note">A atualização de credenciais ainda não está integrada à gestão de contas.</p>
-            <form method="dialog" class="sample-dialog-actions">
-                <button type="submit" class="sample-dialog-confirm">Entendi</button>
+            <p class="account-dialog-note">A atualização de credenciais ainda não está integrada à gestão de contas.</p>
+            <form method="dialog" class="account-dialog-actions">
+                <button type="submit" class="account-dialog-confirm">Entendi</button>
             </form>
         </div>
     </dialog>
@@ -1451,7 +1444,7 @@ $healthLabels = [
                     <div class="section-heading">
                         <div>
                             <h2 id="indicadoresTitulo">Indicadores</h2>
-                            <p>Amostras fictícias para apresentar cada sistema.</p>
+                            <p>Status operacional disponível para os sistemas autorizados.</p>
                         </div>
                     </div>
                     <span class="indicator-toggle" aria-hidden="true">
@@ -1464,32 +1457,32 @@ $healthLabels = [
                 <?php foreach ($sistemas as $sistema): ?>
                     <?php
                     $systemKey = (string)($sistema['access_key'] ?? inferDashboardSystemKey((string)$sistema['url'], (int)$sistema['id']));
-                    $indicator = $sampleIndicatorDefinitions[$systemKey] ?? ['value' => 3, 'detail' => 'Itens fictícios'];
+                    $indicator = $referenceIndicatorDefinitions[$systemKey] ?? ['value' => null, 'detail' => 'Indicador não configurado'];
                     $indicatorClass = match ($indicator['source'] ?? '') {
                         'safety' => 'indicator-card-safety',
                         'rh' => 'indicator-card-rh',
                         'ppc' => 'indicator-card-ppc',
-                        default => 'indicator-card-sample',
+                        default => 'indicator-card-reference',
                     };
                     $indicatorTitle = formatDashboardSystemName((string)$sistema['nome']);
                     ?>
                     <article class="indicator-card <?php echo $indicatorClass; ?>">
                         <div class="indicator-card-heading">
                             <span class="indicator-card-label"><?php echo htmlspecialchars($sistema['icone'] . ' ' . $indicatorTitle, ENT_QUOTES, 'UTF-8'); ?></span>
-                            <span class="indicator-card-subtitle">AMOSTRA</span>
+                            <span class="indicator-card-subtitle">STATUS</span>
                         </div>
                         <div class="indicator-card-details">
                             <?php if (($indicator['source'] ?? '') === 'safety'): ?>
-                                <small class="indicator-state" data-state="loading" data-safety-indicator-description>Consultando amostra…</small>
+                                <small class="indicator-state" data-state="loading" data-safety-indicator-description>Consultando indicador…</small>
                                 <strong data-safety-indicator="pending">—</strong>
                             <?php elseif (($indicator['source'] ?? '') === 'rh'): ?>
-                                <small class="indicator-state" data-state="loading" data-rh-indicator-description="rh_pending">Consultando amostra…</small>
+                                <small class="indicator-state" data-state="loading" data-rh-indicator-description="rh_pending">Consultando indicador…</small>
                                 <strong data-rh-indicator="rh_pending">—</strong>
                             <?php elseif (($indicator['source'] ?? '') === 'ppc'): ?>
-                                <small class="indicator-state" data-state="loading" data-ppc-indicator-description>Consultando amostra…</small>
+                                <small class="indicator-state" data-state="loading" data-ppc-indicator-description>Consultando indicador…</small>
                                 <strong data-ppc-indicator="ng_total">—</strong>
                             <?php else: ?>
-                                <small class="indicator-state" data-state="sample"><?php echo htmlspecialchars($indicator['detail'], ENT_QUOTES, 'UTF-8'); ?></small>
+                                <small class="indicator-state" data-state="reference"><?php echo htmlspecialchars($indicator['detail'], ENT_QUOTES, 'UTF-8'); ?></small>
                                 <strong><?php echo number_format($indicator['value'], 0, ',', '.'); ?></strong>
                             <?php endif; ?>
                         </div>
@@ -1703,7 +1696,7 @@ $healthLabels = [
                 };
                 ?>
                 <div class="module-item" data-system-id="<?php echo (int)$sistema['id']; ?>">
-                    <button type="button" class="module-card" data-module-sample="true" aria-haspopup="dialog" aria-controls="sampleModuleDialog" style="--module-accent: <?php echo $moduleAccent; ?>" data-updated-at="<?php echo $updatedAt; ?>" data-search="<?php echo htmlspecialchars($systemDisplayName . ' ' . $sistema['descricao'], ENT_QUOTES, 'UTF-8'); ?>">
+                    <button type="button" class="module-card" data-module-integration="true" aria-haspopup="dialog" aria-controls="integrationModuleDialog" style="--module-accent: <?php echo $moduleAccent; ?>" data-updated-at="<?php echo $updatedAt; ?>" data-search="<?php echo htmlspecialchars($systemDisplayName . ' ' . $sistema['descricao'], ENT_QUOTES, 'UTF-8'); ?>">
                         <div class="module-header">
                             <div class="module-icon"><?php echo htmlspecialchars($sistema['icone'], ENT_QUOTES, 'UTF-8'); ?></div>
                             <div>
@@ -1766,7 +1759,7 @@ $healthLabels = [
                 <div>
                     <h2 id="noticiasTitulo">Notícias e comunicados</h2>
                     <?php if ($comunicados): ?><p>Informações publicadas pela administração do portal.</p><?php endif; ?>
-                    <?php if (!$comunicados && $dashboardAnnouncementsReady): ?><p class="announcement-sample-note">Comunicados de referência; nenhum aviso representa uma ocorrência real.</p><?php endif; ?>
+                    <?php if (!$comunicados && $dashboardAnnouncementsReady): ?><p class="announcement-empty">Nenhum comunicado publicado.</p><?php endif; ?>
                 </div>
                 <?php if ($comunicados): ?>
                     <div class="announcement-heading-actions">
@@ -1778,29 +1771,7 @@ $healthLabels = [
             <?php if (!$dashboardAnnouncementsReady): ?>
                 <p class="announcement-empty">Não foi possível carregar os comunicados neste momento.</p>
             <?php elseif (!$comunicados): ?>
-                <div class="announcement-sample-list" aria-label="Notícias e comunicados de referência">
-                    <article class="announcement-item announcement-sample-item">
-                        <div class="announcement-copy">
-                            <span class="announcement-type sample">Amostra</span>
-                            <h3>Atualização do painel</h3>
-                            <p>Os indicadores exibidos são dados de referência e não estão conectados a sistemas corporativos.</p>
-                        </div>
-                    </article>
-                    <article class="announcement-item announcement-sample-item">
-                        <div class="announcement-copy">
-                            <span class="announcement-type sample">Amostra</span>
-                            <h3>Dica de segurança</h3>
-                            <p>Mantenha seus dispositivos atualizados e use senhas fortes.</p>
-                        </div>
-                    </article>
-                    <article class="announcement-item announcement-sample-item">
-                        <div class="announcement-copy">
-                            <span class="announcement-type sample">Amostra</span>
-                            <h3>Manutenção programada</h3>
-                            <p>Este exemplo de aviso operacional é fictício. Nenhuma manutenção real está agendada.</p>
-                        </div>
-                    </article>
-                </div>
+                <p class="announcement-empty">Nenhum comunicado publicado.</p>
             <?php else: ?>
                 <div class="announcement-ticker" id="announcementTicker" style="--ticker-duration: <?php echo max(28, count($comunicados) * 8); ?>s" role="region" aria-label="Notícias e comunicados em destaque">
                     <span class="announcement-ticker-label">Em destaque</span>
@@ -1965,13 +1936,13 @@ $healthLabels = [
             </dialog>
         <?php endif; ?>
 
-        <dialog id="sampleModuleDialog" class="sample-module-dialog" aria-labelledby="sampleModuleTitle">
-            <div class="sample-module-shell">
-                <span class="sample-module-eyebrow">Integração não configurada</span>
-                <h2 id="sampleModuleTitle">Acesso indisponível</h2>
-                <p id="sampleModuleMessage">O acesso a este sistema ainda não está configurado nesta Intranet. Solicite à equipe responsável a inclusão do endereço e das permissões.</p>
-                <div class="sample-module-actions">
-                    <button type="button" id="sampleModuleClose">Entendi</button>
+        <dialog id="integrationModuleDialog" class="integration-module-dialog" aria-labelledby="integrationModuleTitle">
+            <div class="integration-module-shell">
+                <span class="integration-module-eyebrow">Integração não configurada</span>
+                <h2 id="integrationModuleTitle">Acesso indisponível</h2>
+                <p id="integrationModuleMessage">O acesso a este sistema ainda não está configurado nesta Intranet. Solicite à equipe responsável a inclusão do endereço e das permissões.</p>
+                <div class="integration-module-actions">
+                    <button type="button" id="integrationModuleClose">Entendi</button>
                 </div>
             </div>
         </dialog>
@@ -2709,24 +2680,24 @@ $healthLabels = [
 
     sincronizarBloqueioRolagem();
 
-    const sampleModuleDialog = document.getElementById('sampleModuleDialog');
-    const sampleModuleMessage = document.getElementById('sampleModuleMessage');
-    const sampleModuleClose = document.getElementById('sampleModuleClose');
+    const integrationModuleDialog = document.getElementById('integrationModuleDialog');
+    const integrationModuleMessage = document.getElementById('integrationModuleMessage');
+    const integrationModuleClose = document.getElementById('integrationModuleClose');
 
-    if (sampleModuleDialog && sampleModuleMessage && sampleModuleClose) {
-        document.querySelectorAll('.module-card[data-module-sample="true"]').forEach((card) => {
+    if (integrationModuleDialog && integrationModuleMessage && integrationModuleClose) {
+        document.querySelectorAll('.module-card[data-module-integration="true"]').forEach((card) => {
             card.addEventListener('click', () => {
                 const title = card.querySelector('.module-title')?.textContent?.trim() || 'Modulo';
-                sampleModuleMessage.textContent = `O acesso a ${title} ainda não está configurado nesta Intranet. Solicite à equipe responsável a inclusão do endereço e das permissões.`;
-                if (typeof sampleModuleDialog.showModal === 'function') {
-                    sampleModuleDialog.showModal();
+                integrationModuleMessage.textContent = `O acesso a ${title} ainda não está configurado nesta Intranet. Solicite à equipe responsável a inclusão do endereço e das permissões.`;
+                if (typeof integrationModuleDialog.showModal === 'function') {
+                    integrationModuleDialog.showModal();
                 }
             });
         });
 
-        sampleModuleClose.addEventListener('click', () => sampleModuleDialog.close());
-        sampleModuleDialog.addEventListener('click', (event) => {
-            if (event.target === sampleModuleDialog) sampleModuleDialog.close();
+        integrationModuleClose.addEventListener('click', () => integrationModuleDialog.close());
+        integrationModuleDialog.addEventListener('click', (event) => {
+            if (event.target === integrationModuleDialog) integrationModuleDialog.close();
         });
     }
 

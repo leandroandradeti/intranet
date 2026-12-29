@@ -6,7 +6,7 @@
 - Removed corporate IPs, network paths and private URLs.
 - Removed corporate logos and screenshots.
 - Removed backups, event exports, EVTX files and operational logs.
-- Removed fixed sample passwords and plaintext credential fallbacks.
+- Removed fixed local passwords and plaintext credential fallbacks.
 - Restricted level-changing utilities to CLI execution.
 - Removed password and password-hash logging.
 - Disabled private indicator integrations by default.

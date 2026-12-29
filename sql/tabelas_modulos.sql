@@ -86,7 +86,7 @@ CREATE TABLE IF NOT EXISTS depositos (
     INDEX idx_ativo (ativo)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Inserir depósitos de exemplo
+-- Inserir depósitos operacionais iniciais
 INSERT INTO depositos (codigo, nome, localizacao, capacidade) VALUES
 ('DEP001', 'Depósito Principal', 'Galpão A - Piso 1', 5000),
 ('DEP002', 'Depósito Secundário', 'Galpão B - Piso 1', 3000),

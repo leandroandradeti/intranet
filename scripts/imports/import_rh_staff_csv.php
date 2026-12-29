@@ -7,7 +7,7 @@ appLoadEnvFile(dirname(__DIR__, 2) . '/.env');
 $csvPath = appEnv('SECONDARY_STAFF_CSV_PATH', '');
 
 if ($csvPath === '' || !is_file($csvPath)) {
-    fwrite(STDERR, "Configure SECONDARY_STAFF_CSV_PATH com um CSV ficticio local." . PHP_EOL);
+    fwrite(STDERR, "Configure SECONDARY_STAFF_CSV_PATH com um CSV local de funcionários." . PHP_EOL);
     exit(1);
 }
 

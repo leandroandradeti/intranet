@@ -48,8 +48,7 @@ and PHPUnit and Playwright for automated checks.
 ### Administration
 
 - Users, departments, approval stages, roles, permissions, and system access.
-- Employee source validation and imports for fictional or explicitly configured
-  local data.
+- Employee source validation and imports for explicitly configured local data.
 - Administrative review before detected employee changes become active.
 - Operational logs and request-history views.
 
@@ -182,7 +181,7 @@ and must not be committed.
 | `DB_PORT` | Database port | No |
 | `INTRANET_ADMIN_LOGIN` | Initial local administrator login | Yes in production |
 | `INTRANET_ADMIN_PASSWORD` | Initial local administrator password | Yes |
-| `EMPLOYEE_SOURCE_MODE` | `sample` or `files` employee source mode | No |
+| `EMPLOYEE_SOURCE_MODE` | `reference` or `files` employee source mode | No |
 | `PRIMARY_STAFF_CSV_PATH` | Primary local employee CSV | No |
 | `PRIMARY_TERMINATED_STAFF_CSV_PATH` | Terminated employee CSV | No |
 | `SECONDARY_STAFF_DIRECTORY` | Secondary employee file directory | No |
@@ -332,7 +331,7 @@ ZAP is currently informational and does not fail CI when findings are reported.
 
 ### Employee data
 
-By default, employee validation uses fictional reference records and does not
+By default, employee validation uses local reference records and does not
 read external files or automatically alter accounts. To use local files, set
 `EMPLOYEE_SOURCE_MODE=files` and configure the source paths in `.env`.
 

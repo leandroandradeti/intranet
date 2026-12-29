@@ -1,3 +1,3 @@
 -- Esquema da aplicação.
--- Execute scripts/setup_local.php para criar usuarios ficticios com senhas
+-- Execute scripts/setup_local.php para criar usuários locais de desenvolvimento
 -- aleatorias armazenadas com hash seguro.

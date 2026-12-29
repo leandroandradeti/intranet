@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../includes/AppConfig.php';
 
 final class EmployeeSourceTest extends TestCase
 {
-    public function testSampleModeIsLocalOnlyAndCanBeDisabled(): void
+    public function testReferenceModeIsLocalOnlyAndCanBeDisabled(): void
     {
         $originalAppEnv = getenv('APP_ENV');
         $originalSourceMode = getenv('EMPLOYEE_SOURCE_MODE');
@@ -20,17 +20,17 @@ final class EmployeeSourceTest extends TestCase
         try {
             $_SERVER['HTTP_HOST'] = '127.0.0.1';
             putenv('APP_ENV=production');
-            putenv('EMPLOYEE_SOURCE_MODE=sample');
-            self::assertFalse(isEmployeeSourceSampleMode());
+            putenv('EMPLOYEE_SOURCE_MODE=reference');
+            self::assertFalse(isEmployeeSourceReferenceMode());
 
             putenv('APP_ENV=local');
-            self::assertTrue(isEmployeeSourceSampleMode());
+            self::assertTrue(isEmployeeSourceReferenceMode());
 
             putenv('EMPLOYEE_SOURCE_MODE');
-            self::assertTrue(isEmployeeSourceSampleMode());
+            self::assertTrue(isEmployeeSourceReferenceMode());
 
             putenv('EMPLOYEE_SOURCE_MODE=files');
-            self::assertFalse(isEmployeeSourceSampleMode());
+            self::assertFalse(isEmployeeSourceReferenceMode());
         } finally {
             $originalAppEnv === false ? putenv('APP_ENV') : putenv('APP_ENV=' . $originalAppEnv);
             $originalSourceMode === false
@@ -44,9 +44,9 @@ final class EmployeeSourceTest extends TestCase
         }
     }
 
-    public function testSampleEmployeeRecordsAreFictionalAndSeparatedBySource(): void
+    public function testReferenceEmployeeRecordsAreSeparatedBySource(): void
     {
-        $records = getSampleEmployeeSourceRecords();
+        $records = getReferenceEmployeeSourceRecords();
         self::assertSame(['Principal', 'Complementar'], array_keys($records));
 
         $matriculas = [];
@@ -54,7 +54,7 @@ final class EmployeeSourceTest extends TestCase
         foreach ($records as $sourceRecords) {
             self::assertCount(1, $sourceRecords);
             foreach ($sourceRecords as $record) {
-                self::assertStringContainsString('SAMPLE-', $record['matricula']);
+                self::assertStringContainsString('REF-', $record['matricula']);
                 self::assertStringEndsWith('@example.test', $record['email']);
                 self::assertSame(11, strlen($record['cpf']));
                 $matriculas[] = $record['matricula'];
@@ -78,29 +78,29 @@ final class EmployeeSourceTest extends TestCase
     public function testDailyScanDetectsPrimaryChangesEvenWhenSecondaryIsUnchanged(): void
     {
         $lastScan = [
-            'arquivo_path' => 'C:\\sample-data\\secondary\\temporarios.xlsx',
+            'arquivo_path' => 'C:\\reference-data\\secondary\\temporarios.xlsx',
             'arquivo_tamanho' => 1200,
             'arquivo_modificado' => 100,
-            'primary_path' => 'C:\\sample-data\\principal\\employees.csv',
+            'primary_path' => 'C:\\reference-data\\principal\\employees.csv',
             'primary_size' => 5000,
             'primary_modified' => 200,
-            'primary_terminated_path' => 'C:\\sample-data\\principal\\terminated.csv',
+            'primary_terminated_path' => 'C:\\reference-data\\principal\\terminated.csv',
             'primary_terminated_size' => 800,
             'primary_terminated_modified' => 150,
         ];
         $currentFiles = [
             'Principal' => [
-                'path' => 'C:\\sample-data\\principal\\employees.csv',
+                'path' => 'C:\\reference-data\\principal\\employees.csv',
                 'size' => 5000,
                 'modified' => 200,
             ],
             'Complementar' => [
-                'path' => 'C:\\sample-data\\secondary\\temporarios.xlsx',
+                'path' => 'C:\\reference-data\\secondary\\temporarios.xlsx',
                 'size' => 1200,
                 'modified' => 100,
             ],
             'Principal desligados' => [
-                'path' => 'C:\\sample-data\\principal\\terminated.csv',
+                'path' => 'C:\\reference-data\\principal\\terminated.csv',
                 'size' => 800,
                 'modified' => 151,
             ],
@@ -110,17 +110,17 @@ final class EmployeeSourceTest extends TestCase
         self::assertSame(['Principal', 'Complementar', 'Principal desligados'], employeeSourceFilesNeedingScan(null, $currentFiles));
         self::assertSame([], employeeSourceFilesNeedingScan($lastScan, [
             'Principal' => [
-                'path' => 'C:\\sample-data\\principal\\employees.csv',
+                'path' => 'C:\\reference-data\\principal\\employees.csv',
                 'size' => 5000,
                 'modified' => 200,
             ],
             'Complementar' => [
-                'path' => 'C:\\sample-data\\secondary\\temporarios.xlsx',
+                'path' => 'C:\\reference-data\\secondary\\temporarios.xlsx',
                 'size' => 1200,
                 'modified' => 100,
             ],
             'Principal desligados' => [
-                'path' => 'C:\\sample-data\\principal\\terminated.csv',
+                'path' => 'C:\\reference-data\\principal\\terminated.csv',
                 'size' => 800,
                 'modified' => 150,
             ],

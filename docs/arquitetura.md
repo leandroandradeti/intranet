@@ -9,7 +9,7 @@ Há dois sistemas lógicos no mesmo deploy:
 1. **Intranet**: login, sessão, dashboard, catálogo de sistemas, comunicados, administração de usuários e controles de acesso.
 2. **Recursos Humanos**: formulários de solicitações, consulta, aprovação, relatórios e apoio à sincronização/cadastro de funcionários.
 
-As áreas compartilham o runtime PHP e a sessão. A configuração do banco é local e carregada de `.env`; os fluxos de RH usam dados fictícios de referência quando não há fontes locais configuradas. `includes/` contém helpers reutilizados, mas páginas de negócio extensas ainda concentram apresentação, acesso a dados e regras de fluxo na mesma unidade. `modulo_rh.php`, `admin_users.php`, `index.php` e páginas de consulta/aprovação estão entre os arquivos maiores.
+As áreas compartilham o runtime PHP e a sessão. A configuração do banco é local e carregada de `.env`; os fluxos de RH usam registros locais de referência quando não há fontes operacionais configuradas. `includes/` contém helpers reutilizados, mas páginas de negócio extensas ainda concentram apresentação, acesso a dados e regras de fluxo na mesma unidade. `modulo_rh.php`, `admin_users.php`, `index.php` e páginas de consulta/aprovação estão entre os arquivos maiores.
 
 ## Organização existente por responsabilidade
 

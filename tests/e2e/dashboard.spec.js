@@ -40,7 +40,7 @@ test.describe('Dashboard da intranet', () => {
     expect(viewport).not.toBeNull();
     expect(dialogBox.x + dialogBox.width / 2).toBeCloseTo(viewport.width / 2, 0);
     expect(dialogBox.y + dialogBox.height / 2).toBeCloseTo(viewport.height / 2, 0);
-    await expect(dialog).toHaveCSS('animation-name', 'sample-module-enter');
+    await expect(dialog).toHaveCSS('animation-name', 'integration-module-enter');
     await expect(dialog).toContainText(`O acesso a ${title} ainda não está configurado nesta Intranet.`);
     await expect(dialog).toContainText('Solicite à equipe responsável');
     await expect(dialog.getByRole('link')).toHaveCount(0);
@@ -83,7 +83,7 @@ test.describe('Dashboard da intranet', () => {
     await expect(authenticatedPage.getByRole('heading', { name: 'Notícias e comunicados' })).toBeVisible();
   });
 
-  test('exibe indicadores fictícios compactos em cada sistema acessível', async ({ authenticatedPage }) => {
+  test('exibe indicadores operacionais compactos em cada sistema acessível', async ({ authenticatedPage }) => {
     const accordion = authenticatedPage.locator('.indicator-accordion');
     const indicatorCards = authenticatedPage.locator('.indicator-card');
     const badges = indicatorCards.locator('.indicator-card-subtitle');
@@ -94,7 +94,7 @@ test.describe('Dashboard da intranet', () => {
     await expect(indicatorCards.first()).toBeVisible();
     await expect(indicatorCards).toHaveCount(await authenticatedPage.locator('.module-card').count());
     for (const badge of await badges.all()) {
-      await expect(badge).toHaveText('AMOSTRA');
+      await expect(badge).toHaveText('STATUS');
     }
 
     const minimumHeight = await indicatorCards.first().evaluate((card) => (
@@ -103,20 +103,14 @@ test.describe('Dashboard da intranet', () => {
     expect(minimumHeight).toBeLessThan(80);
   });
 
-  test('exibe comunicados de referência quando não há publicações', async ({ authenticatedPage }) => {
+  test('exibe estado vazio quando não há publicações', async ({ authenticatedPage }) => {
     const publishedAnnouncements = authenticatedPage.locator(
       '#noticias .announcement-feature[data-announcement-id], #noticias .announcement-item[data-announcement-id]'
     );
-    const sampleAnnouncements = authenticatedPage.locator('#noticias .announcement-sample-item');
-
     if (await publishedAnnouncements.count() > 0) {
-      await expect(sampleAnnouncements).toHaveCount(0);
       return;
     }
-
-    await expect(sampleAnnouncements).toHaveCount(3);
-    await expect(authenticatedPage.locator('#noticias .announcement-sample-note')).toBeVisible();
-    await expect(sampleAnnouncements.locator('.announcement-type')).toHaveText(['Amostra', 'Amostra', 'Amostra']);
+    await expect(authenticatedPage.locator('#noticias .announcement-empty')).toHaveText('Nenhum comunicado publicado.');
   });
 
   test('informa que mudança de senha está indisponível', async ({ authenticatedPage }) => {

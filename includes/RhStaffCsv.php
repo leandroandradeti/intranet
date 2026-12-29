@@ -2,24 +2,24 @@
 
 declare(strict_types=1);
 
-function isEmployeeSourceSampleMode(): bool
+function isEmployeeSourceReferenceMode(): bool
 {
-    $sourceMode = strtolower(trim(appEnv('EMPLOYEE_SOURCE_MODE', 'sample')));
+    $sourceMode = strtolower(trim(appEnv('EMPLOYEE_SOURCE_MODE', 'reference')));
 
-    return appIsLocalEnvironment() && $sourceMode === 'sample';
+    return appIsLocalEnvironment() && $sourceMode === 'reference';
 }
 
-function getSampleEmployeeSourceRecords(): array
+function getReferenceEmployeeSourceRecords(): array
 {
     return [
         'Principal' => [
             [
                 'cpf' => '00000000001',
-                'matricula' => 'SAMPLE-PRIMARY-0001',
-                'nome' => 'Pessoa Fictícia Principal',
-                'cargo' => 'Função fictícia',
-                'email' => 'principal.sample@example.test',
-                'estabelecimento' => 'Unidade fictícia',
+                'matricula' => 'REF-PRIMARY-0001',
+                'nome' => 'Registro Local Principal',
+                'cargo' => 'Cargo de referência local',
+                'email' => 'principal.reference@example.test',
+                'estabelecimento' => 'Unidade local',
                 'setor' => 'Operações de referência',
                 'data_admissao' => '2025-01-01',
             ],
@@ -27,13 +27,13 @@ function getSampleEmployeeSourceRecords(): array
         'Complementar' => [
             [
                 'cpf' => '00000000002',
-                'matricula' => 'SAMPLE-SRC2-0001',
-                'nome' => 'Pessoa Fictícia Complementar',
-                'cargo' => 'Função fictícia',
-                'email' => 'secondary.sample@example.test',
-                'estabelecimento' => 'Unidade fictícia',
+                'matricula' => 'REF-SRC2-0001',
+                'nome' => 'Registro Local Complementar',
+                'cargo' => 'Cargo de referência local',
+                'email' => 'secondary.reference@example.test',
+                'estabelecimento' => 'Unidade local',
                 'setor' => 'Operações de referência',
-                'endereco' => 'Endereço fictício',
+                'endereco' => 'Endereço local não operacional',
                 'data_admissao' => null,
             ],
         ],

@@ -1,4 +1,4 @@
--- Dados fictícios de supervisores para uso local.
+-- Dados locais de supervisores para ambiente de desenvolvimento.
 CREATE TABLE IF NOT EXISTS supervisores_departamento (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,

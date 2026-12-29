@@ -19,15 +19,21 @@ if ($conn->connect_error) {
 
 $success_message = "";
 $error_message = "";
+$wmsCsrfToken = securityCsrfToken('wms_receipt_csrf');
 
 // API para salvar recebimento (AJAX)
 if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["api"])) {
     header('Content-Type: application/json');
+
+    if (!securityValidateCsrfToken($_POST['csrf_token'] ?? null, 'wms_receipt_csrf')) {
+        securityRejectInvalidCsrf();
+    }
     
     if ($_POST["api"] == "salvar_recebimento") {
-        $numero_nf = $_POST["numero_nf"] ?? "";
-        $deposito_id = $_POST["deposito_id"] ?? "";
-        $quantidade = $_POST["quantidade"] ?? "";
+        $numero_nf = trim((string)($_POST["numero_nf"] ?? ""));
+        $deposito_id = filter_input(INPUT_POST, "deposito_id", FILTER_VALIDATE_INT);
+        $quantidade = filter_input(INPUT_POST, "quantidade", FILTER_VALIDATE_INT);
+        $observacoes = trim((string)($_POST["observacoes"] ?? ""));
         
         // Validar se tem exatamente 44 dígitos
         if (strlen($numero_nf) != 44 || !ctype_digit($numero_nf)) {
@@ -35,15 +41,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["api"])) {
             exit();
         }
         
-        if (!empty($numero_nf) && !empty($deposito_id) && !empty($quantidade)) {
+        if (!empty($numero_nf) && $deposito_id !== false && $deposito_id !== null && $quantidade !== false && $quantidade !== null && $quantidade >= 1) {
             $sql = "INSERT INTO recebimento_wms (user_id, numero_etiqueta, deposito_id, quantidade, observacoes) VALUES (?, ?, ?, ?, ?)";
             $stmt = $conn->prepare($sql);
-            $stmt->bind_param("issis", $_SESSION["user_id"], $numero_nf, $deposito_id, $quantidade, $observacoes);
+            $stmt->bind_param("isiis", $_SESSION["user_id"], $numero_nf, $deposito_id, $quantidade, $observacoes);
             
             if ($stmt->execute()) {
                 echo json_encode(["success" => true, "message" => "Recebimento registrado com sucesso!"]);
             } else {
-                echo json_encode(["success" => false, "message" => "Erro ao registrar: " . $stmt->error]);
+                error_log("WMS receipt could not be registered: " . $stmt->error);
+                echo json_encode(["success" => false, "message" => "Não foi possível registrar o recebimento."]);
             }
             $stmt->close();
         } else {
@@ -376,6 +383,7 @@ $conn->close();
             </div>
 
             <form id="formRecebimento">
+                <input type="hidden" name="csrf_token" id="csrf_token" value="<?php echo htmlspecialchars($wmsCsrfToken, ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="form-group">
                     <label for="deposito_id">🏢 Depósito de Destino *</label>
                     <select id="deposito_id" name="deposito_id" required autofocus>
@@ -508,6 +516,7 @@ $conn->close();
             formData.append('numero_nf', numero_nf.value);
             formData.append('deposito_id', deposito_id.value);
             formData.append('quantidade', quantidade.value);
+            formData.append('csrf_token', document.getElementById('csrf_token').value);
 
             fetch('', {
                 method: 'POST',

@@ -58,8 +58,8 @@ final class PhpSyntaxTest extends TestCase
         $dashboard = file_get_contents($projectRoot . '/app/Http/Intranet/index.php');
 
         self::assertNotFalse($dashboard);
-        self::assertStringContainsString('data-module-sample="true"', $dashboard);
-        self::assertStringContainsString('id="sampleModuleDialog"', $dashboard);
+        self::assertStringContainsString('data-module-integration="true"', $dashboard);
+        self::assertStringContainsString('id="integrationModuleDialog"', $dashboard);
         self::assertStringContainsString('Integração não configurada', $dashboard);
     }
 

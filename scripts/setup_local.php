@@ -180,8 +180,8 @@ if ($adminPasswordPlain === '') {
     $adminPasswordPlain = bin2hex(random_bytes(10));
 }
 $adminPassword = password_hash($adminPasswordPlain, PASSWORD_DEFAULT);
-$sampleCpf = (string)random_int(10000000000, 99999999999);
-$sampleCpfPassword = password_hash($sampleCpf, PASSWORD_DEFAULT);
+$qaCpf = (string)random_int(10000000000, 99999999999);
+$qaCpfPassword = password_hash($qaCpf, PASSWORD_DEFAULT);
 $fullPermissions = json_encode([
     'horas_extras' => ['access' => '1', 'view' => '1', 'approve' => '1', 'manage' => '1'],
     'justificativa' => ['access' => '1', 'view' => '1', 'approve' => '1', 'manage' => '1'],
@@ -191,7 +191,7 @@ $fullPermissions = json_encode([
     'central' => ['access' => '1', 'manage' => '1'],
     'admin_users' => ['access' => '1', 'manage' => '1'],
 ], JSON_UNESCAPED_UNICODE);
-$samplePermissions = json_encode([
+$qaPermissions = json_encode([
     'horas_extras' => ['access' => '1', 'view' => '1', 'create' => '1'],
     'justificativa' => ['access' => '1', 'view' => '1', 'create' => '1'],
     'troca_turno' => ['access' => '1', 'view' => '1', 'create' => '1'],
@@ -224,12 +224,12 @@ $statement->bind_param(
 $statement->execute();
 $statement->close();
 
-$sampleLogin = 'usuario-teste';
-$sampleMatricula = '1001';
-$sampleAlias = 'usuario-teste';
-$sampleName = 'Usuário de teste';
-$sampleEmail = 'user@example.test';
-$sampleLevel = 1;
+$qaLogin = 'usuario-teste';
+$qaMatricula = '1001';
+$qaAlias = 'usuario-teste';
+$qaName = 'Usuário de teste';
+$qaEmail = 'user@example.test';
+$qaLevel = 1;
 $statement = $server->prepare(
     'INSERT INTO usuarios (login, matricula, login_alias, nome, email, senha, ativo, nivel, funcionario, permissions)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?, 1, ?)
@@ -238,39 +238,39 @@ $statement = $server->prepare(
 );
 $statement->bind_param(
     'ssssssis',
-    $sampleLogin,
-    $sampleMatricula,
-    $sampleAlias,
-    $sampleName,
-    $sampleEmail,
-    $sampleCpfPassword,
-    $sampleLevel,
-    $samplePermissions
+    $qaLogin,
+    $qaMatricula,
+    $qaAlias,
+    $qaName,
+    $qaEmail,
+    $qaCpfPassword,
+    $qaLevel,
+    $qaPermissions
 );
 $statement->execute();
 $statement->close();
 
-$fictionalUsers = [
-    ['gestor.teste', '2001', 'Gestor de teste', 'user@example.test', 7, 'Gestor de Departamento', $samplePermissions],
-    ['supervisor.teste', '3001', 'Supervisor de teste', 'user@example.test', 4, 'Supervisor', $samplePermissions],
+$localUsers = [
+    ['gestor.teste', '2001', 'Gestor de teste', 'user@example.test', 7, 'Gestor de Departamento', $qaPermissions],
+    ['supervisor.teste', '3001', 'Supervisor de teste', 'user@example.test', 4, 'Supervisor', $qaPermissions],
     ['rh.teste', '4001', 'Analista de RH de teste', 'user@example.test', 6, 'Recursos Humanos', $fullPermissions],
-    ['colaborador.teste', '5001', 'Colaborador de teste', 'user@example.test', 1, 'Colaborador', $samplePermissions],
+    ['colaborador.teste', '5001', 'Colaborador de teste', 'user@example.test', 1, 'Colaborador', $qaPermissions],
     ['restrito.teste', '6001', 'Usuário restrito de teste', 'user@example.test', 1, 'Colaborador', '{}'],
 ];
 
-$fictionalStatement = $server->prepare(
+$localUserStatement = $server->prepare(
     'INSERT INTO usuarios (login, matricula, login_alias, nome, email, senha, ativo, nivel, funcionario, cargo, permissions)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?, 1, ?, ?)
      ON DUPLICATE KEY UPDATE nome = VALUES(nome), email = VALUES(email), senha = VALUES(senha),
                                ativo = 1, nivel = VALUES(nivel), cargo = VALUES(cargo),
                                permissions = VALUES(permissions)'
 );
-$generatedFictionalPasswords = [];
-foreach ($fictionalUsers as $fictionalUser) {
-    [$login, $matricula, $name, $email, $level, $cargo, $permissions] = $fictionalUser;
-    $fictionalPassword = bin2hex(random_bytes(8));
-    $passwordHash = password_hash($fictionalPassword, PASSWORD_DEFAULT);
-    $fictionalStatement->bind_param(
+$generatedLocalPasswords = [];
+foreach ($localUsers as $localUser) {
+    [$login, $matricula, $name, $email, $level, $cargo, $permissions] = $localUser;
+    $localPassword = bin2hex(random_bytes(8));
+    $passwordHash = password_hash($localPassword, PASSWORD_DEFAULT);
+    $localUserStatement->bind_param(
         'ssssssiss',
         $login,
         $matricula,
@@ -282,14 +282,14 @@ foreach ($fictionalUsers as $fictionalUser) {
         $cargo,
         $permissions
     );
-    $fictionalStatement->execute();
-    $generatedFictionalPasswords[$login] = $fictionalPassword;
+    $localUserStatement->execute();
+    $generatedLocalPasswords[$login] = $localPassword;
 }
-$fictionalStatement->close();
+$localUserStatement->close();
 
 $adminLoginEscaped = $server->real_escape_string($adminLogin);
 $adminId = (int)$server->query("SELECT id FROM usuarios WHERE login = '$adminLoginEscaped'")->fetch_assoc()['id'];
-$sampleId = (int)$server->query("SELECT id FROM usuarios WHERE login = 'usuario-teste'")->fetch_assoc()['id'];
+$qaId = (int)$server->query("SELECT id FROM usuarios WHERE login = 'usuario-teste'")->fetch_assoc()['id'];
 
 $server->query(
     "INSERT IGNORE INTO sistemas_dashboard (nome, descricao, url, icone, access_key, status_manual) VALUES
@@ -315,7 +315,7 @@ if ($systemRows) {
         $accessStatement->bind_param('is', $adminId, $systemKey);
         $accessStatement->execute();
         if (in_array($systemKey, ['dashboard', 'chamados_ti', 'solicitacao_rh'], true)) {
-            $accessStatement->bind_param('is', $sampleId, $systemKey);
+            $accessStatement->bind_param('is', $qaId, $systemKey);
             $accessStatement->execute();
         }
     }
@@ -325,7 +325,7 @@ if ($systemRows) {
 echo "Banco local preparado com sucesso: {$config['database']}" . PHP_EOL;
 echo "Usuários de teste:" . PHP_EOL;
 echo "  {$adminLogin} / {$adminPasswordPlain}" . PHP_EOL;
-echo "  usuario-teste / {$sampleCpf}" . PHP_EOL;
-foreach ($generatedFictionalPasswords as $login => $password) {
+echo "  usuario-teste / {$qaCpf}" . PHP_EOL;
+foreach ($generatedLocalPasswords as $login => $password) {
     echo "  {$login} / {$password}" . PHP_EOL;
 }

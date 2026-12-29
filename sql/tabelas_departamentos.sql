@@ -37,7 +37,7 @@ ADD COLUMN IF NOT EXISTS taxi BOOLEAN DEFAULT 0;
 ALTER TABLE solicitacoes_horas_extras 
 ADD CONSTRAINT fk_dept_id FOREIGN KEY (departamento_id) REFERENCES departamentos(id);
 
--- 4️⃣ INSERIR DEPARTAMENTOS DE EXEMPLO
+-- 4️⃣ INSERIR DEPARTAMENTOS INICIAIS
 INSERT INTO departamentos (codigo, nome) VALUES
 ('RH', 'Recursos Humanos'),
 ('TI', 'Tecnologia da Informação'),
@@ -46,7 +46,7 @@ INSERT INTO departamentos (codigo, nome) VALUES
 ('ADMIN', 'Administrativo')
 ON DUPLICATE KEY UPDATE nome = VALUES(nome);
 
--- Exemplo: não criar tabela auxiliar; use `usuarios` para gerenciar pessoas.
+-- Observação: use `usuarios` para gerenciar pessoas; não crie tabelas auxiliares redundantes.
 
 -- ============================================
 -- ✅ SCRIPT CONCLUÍDO COM SUCESSO
