@@ -52,15 +52,15 @@ final class PhpSyntaxTest extends TestCase
         }
     }
 
-    public function testDashboardUsesDemoModulePopup(): void
+    public function testDashboardExplainsUnconfiguredModuleAccess(): void
     {
         $projectRoot = dirname(__DIR__, 2);
         $dashboard = file_get_contents($projectRoot . '/app/Http/Intranet/index.php');
 
         self::assertNotFalse($dashboard);
-        self::assertStringContainsString('data-module-demo="true"', $dashboard);
-        self::assertStringContainsString('id="demoModuleDialog"', $dashboard);
-        self::assertStringContainsString('Modulo demonstrativo', $dashboard);
+        self::assertStringContainsString('data-module-sample="true"', $dashboard);
+        self::assertStringContainsString('id="sampleModuleDialog"', $dashboard);
+        self::assertStringContainsString('Integração não configurada', $dashboard);
     }
 
     public function testSensitiveArtifactDirectoriesAreNotTracked(): void

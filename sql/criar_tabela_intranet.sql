@@ -1,3 +1,3 @@
--- Schema demonstrativo.
+-- Esquema da aplicação.
 -- Execute scripts/setup_local.php para criar usuarios ficticios com senhas
 -- aleatorias armazenadas com hash seguro.

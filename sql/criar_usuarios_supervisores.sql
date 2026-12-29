@@ -1,4 +1,4 @@
--- Dados ficticios de supervisores para a Portfolio Edition.
+-- Dados fictícios de supervisores para uso local.
 CREATE TABLE IF NOT EXISTS supervisores_departamento (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,

@@ -4,7 +4,7 @@ require_once(APP_ROOT . '/includes/Authorization.php');
 require_once(APP_ROOT . '/includes/ApprovalDepartments.php');
 require_once(APP_ROOT . '/includes/RhStaffCsv.php');
 require_once(APP_ROOT . '/includes/EmployeeSource.php');
-$employeeSourceDemoMode = isEmployeeSourceDemoMode();
+$employeeSourceSampleMode = isEmployeeSourceSampleMode();
 $principalStaffCsvPath = appEnv('PRIMARY_STAFF_CSV_PATH');
 $principalTerminatedStaffCsvPath = appEnv('PRIMARY_TERMINATED_STAFF_CSV_PATH');
 $secondaryStaffDirectory = appEnv('SECONDARY_STAFF_DIRECTORY');
@@ -1295,13 +1295,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit();
             }
 
-            if ($employeeSourceDemoMode) {
+            if ($employeeSourceSampleMode) {
                 echo json_encode([
                     'success' => true,
                     'new_file' => false,
                     'changed_sources' => [],
-                    'fingerprint' => hash('sha256', 'portfolio-demo-employee-sources-v1'),
-                    'demo_mode' => true,
+                    'fingerprint' => hash('sha256', 'intranet-reference-employee-sources-v1'),
+                    'sample_mode' => true,
                 ]);
                 exit();
             }
@@ -1359,41 +1359,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$canDetectValidation) {
                 $message = 'A validação de funcionários não está disponível: verifique a estrutura do banco.';
             } elseif (
-                $employeeSourceDemoMode
+                $employeeSourceSampleMode
                 && (!isset($_FILES['secondary_file']) || (int)($_FILES['secondary_file']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE)
             ) {
-                $demoTransactionStarted = false;
+                $sampleTransactionStarted = false;
                 try {
-                    $demoSourceRecords = getDemoEmployeeSourceRecords();
-                    $findDemoPending = $conn->prepare('SELECT id, status_validacao, origem, rh_fonte_id, rh_matricula
+                    $sampleSourceRecords = getSampleEmployeeSourceRecords();
+                    $findSamplePending = $conn->prepare('SELECT id, status_validacao, origem, rh_fonte_id, rh_matricula
                         FROM usuarios_validacao_pendencias
                         WHERE rh_fonte_id = ? AND rh_matricula = ?
                         ORDER BY id DESC');
-                    $insertDemoPending = $conn->prepare("INSERT INTO usuarios_validacao_pendencias
+                    $insertSamplePending = $conn->prepare("INSERT INTO usuarios_validacao_pendencias
                         (usuario_id, cargo_atual, cargo_sugerido, departamento_atual_id, departamento_sugerido, origem, regra_classificacao, tipo_pendencia, status_validacao, rh_cpf, rh_matricula, rh_nome, rh_email, rh_setor, rh_endereco, rh_data_admissao, rh_fonte_id)
                         VALUES (NULL, '', ?, NULL, ?, ?, ?, 'NOVO', ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-                    $refreshDemoPending = $conn->prepare("UPDATE usuarios_validacao_pendencias
+                    $refreshSamplePending = $conn->prepare("UPDATE usuarios_validacao_pendencias
                         SET cargo_sugerido=?, departamento_sugerido=?, origem=?, regra_classificacao=?, status_validacao=?,
                             rh_cpf=?, rh_nome=?, rh_email=?, rh_setor=?, rh_endereco=?, rh_data_admissao=?, rh_matricula=?, rh_fonte_id=?
                         WHERE id=? AND status_validacao IN ('PENDENTE','REVISAR')");
-                    if (!$findDemoPending || !$insertDemoPending || !$refreshDemoPending) {
-                        throw new RuntimeException('Não foi possível preparar as pendências demonstrativas.');
+                    if (!$findSamplePending || !$insertSamplePending || !$refreshSamplePending) {
+                        throw new RuntimeException('Não foi possível preparar as pendências fictícias.');
                     }
 
                     $created = 0;
                     $refreshed = 0;
                     $alreadyResolved = 0;
                     $conn->begin_transaction();
-                    $demoTransactionStarted = true;
-                    foreach ($demoSourceRecords as $sourceName => $employees) {
+                    $sampleTransactionStarted = true;
+                    foreach ($sampleSourceRecords as $sourceName => $employees) {
                         $sourceId = employeeSourceId($sourceName);
                         foreach ($employees as $employee) {
-                            $findDemoPending->bind_param('is', $sourceId, $employee['matricula']);
-                            if (!$findDemoPending->execute()) {
-                                throw new RuntimeException('Falha ao consultar pendência demonstrativa.');
+                            $findSamplePending->bind_param('is', $sourceId, $employee['matricula']);
+                            if (!$findSamplePending->execute()) {
+                                throw new RuntimeException('Falha ao consultar pendência fictícia.');
                             }
                             $pendingSelection = selectEmployeeSourcePendingRecord(
-                                $findDemoPending->get_result()->fetch_all(MYSQLI_ASSOC),
+                                $findSamplePending->get_result()->fetch_all(MYSQLI_ASSOC),
                                 $sourceId,
                                 $employee['matricula']
                             );
@@ -1406,7 +1406,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 continue;
                             }
 
-                            $origin = 'DEMO | ' . implode(' | ', array_filter([
+                            $origin = 'REFERÊNCIA | ' . implode(' | ', array_filter([
                                 trim((string)$employee['setor']),
                                 trim((string)$employee['estabelecimento']),
                             ]));
@@ -1420,7 +1420,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $employeeAdmissionDate = $employee['data_admissao'] ?? null;
                             if ($pendingRecord) {
                                 $pendingId = (int)$pendingRecord['id'];
-                                $refreshDemoPending->bind_param(
+                                $refreshSamplePending->bind_param(
                                     'ssssssssssssii',
                                     $employee['cargo'],
                                     $suggestion['department'],
@@ -1437,12 +1437,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $sourceId,
                                     $pendingId
                                 );
-                                if (!$refreshDemoPending->execute()) {
-                                    throw new RuntimeException('Falha ao atualizar pendência demonstrativa.');
+                                if (!$refreshSamplePending->execute()) {
+                                    throw new RuntimeException('Falha ao atualizar pendência fictícia.');
                                 }
-                                $refreshed += $refreshDemoPending->affected_rows > 0 ? 1 : 0;
+                                $refreshed += $refreshSamplePending->affected_rows > 0 ? 1 : 0;
                             } else {
-                                $insertDemoPending->bind_param(
+                                $insertSamplePending->bind_param(
                                     'ssssssssssssi',
                                     $employee['cargo'],
                                     $suggestion['department'],
@@ -1458,10 +1458,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     $employeeAdmissionDate,
                                     $sourceId
                                 );
-                                if (!$insertDemoPending->execute()) {
-                                    throw new RuntimeException('Falha ao registrar pendência demonstrativa.');
+                                if (!$insertSamplePending->execute()) {
+                                    throw new RuntimeException('Falha ao registrar pendência fictícia.');
                                 }
-                                $created += $insertDemoPending->affected_rows > 0 ? 1 : 0;
+                                $created += $insertSamplePending->affected_rows > 0 ? 1 : 0;
                             }
                         }
                     }
@@ -1474,30 +1474,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $pendingCount = (int)($pendingCountResult->fetch_assoc()['total'] ?? 0);
                     $pendingCountResult->free();
                     $conn->commit();
-                    $demoTransactionStarted = false;
-                    $findDemoPending->close();
-                    $insertDemoPending->close();
-                    $refreshDemoPending->close();
+                    $sampleTransactionStarted = false;
+                    $findSamplePending->close();
+                    $insertSamplePending->close();
+                    $refreshSamplePending->close();
 
-                    $message = 'Modo demonstração: ' . $created . ' pendência(s) fictícia(s) criada(s), '
+                    $message = 'Validação com dados de referência: ' . $created . ' pendência(s) fictícia(s) criada(s), '
                         . $refreshed . ' atualizada(s) e ' . $alreadyResolved . ' já concluída(s). '
-                        . 'Nenhuma conta foi criada ou alterada; desligamentos não são comparados no modo demo.';
+                        . 'Nenhuma conta foi criada ou alterada; desligamentos não são comparados com dados de referência.';
                     $validationScanSummary = [
-                        'demo_mode' => true,
+                        'sample_mode' => true,
                         'created' => $created,
                         'matched' => 0,
                         'pending' => $pendingCount,
                         'refreshed' => $refreshed,
-                        'principal_count' => count($demoSourceRecords['Principal']),
-                        'secondary_count' => count($demoSourceRecords['Complementar']),
+                        'principal_count' => count($sampleSourceRecords['Principal']),
+                        'secondary_count' => count($sampleSourceRecords['Complementar']),
                         'uploaded_secondary' => false,
-                        'secondary_filename' => 'Registros fictícios (demo)',
+                        'secondary_filename' => 'Registros fictícios',
                         'principal_matriculas_atualizadas' => 0,
                         'automatic_deactivations' => 0,
                         'offboarding_queued' => 0,
                         'offboarding_pending' => null,
-                        'secondary_rows' => count($demoSourceRecords['Complementar']),
-                        'secondary_valid' => count($demoSourceRecords['Complementar']),
+                        'secondary_rows' => count($sampleSourceRecords['Complementar']),
+                        'secondary_valid' => count($sampleSourceRecords['Complementar']),
                         'secondary_skipped' => 0,
                         'already_resolved' => $alreadyResolved,
                         'source_conflicts' => 0,
@@ -1505,10 +1505,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ];
                     $validationScanCompleted = true;
                 } catch (Throwable $exception) {
-                    if ($demoTransactionStarted) {
+                    if ($sampleTransactionStarted) {
                         $conn->rollback();
                     }
-                    error_log('Demo employee validation detection failed: ' . $exception->getMessage());
+                    error_log('Sample employee validation detection failed: ' . $exception->getMessage());
                     $message = 'Não foi possível concluir a simulação de validação: ' . $exception->getMessage();
                 }
             } else {
@@ -1517,19 +1517,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $uploadedFile = $_FILES['secondary_file'] ?? null;
                     $uploadedSecondaryFile = is_array($uploadedFile)
                         && (int)($uploadedFile['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
-                    $demoSourceMode = !$uploadedSecondaryFile && $employeeSourceDemoMode;
-                    $demoSourceRecords = $demoSourceMode ? getDemoEmployeeSourceRecords() : [];
-                    $secondaryFileMetadata = $demoSourceMode
-                        ? ['path' => '', 'name' => 'Registros fictícios (demo)', 'size' => 0, 'modified' => 0]
+                    $sampleSourceMode = !$uploadedSecondaryFile && $employeeSourceSampleMode;
+                    $sampleSourceRecords = $sampleSourceMode ? getSampleEmployeeSourceRecords() : [];
+                    $secondaryFileMetadata = $sampleSourceMode
+                        ? ['path' => '', 'name' => 'Registros fictícios', 'size' => 0, 'modified' => 0]
                         : ($uploadedSecondaryFile
                             ? getUploadedSecondaryStaffXlsxMetadata($uploadedFile)
                             : getSecondaryStaffXlsxMetadata(findLatestSecondaryStaffXlsx($secondaryStaffDirectory)));
                     $rhFile = $principalStaffCsvPath;
                     $principalDismissedFilePath = $principalTerminatedStaffCsvPath;
-                    $principalFileMetadata = $demoSourceMode
-                        ? ['path' => '', 'name' => 'Registros fictícios (demo)', 'size' => 0, 'modified' => 0]
+                    $principalFileMetadata = $sampleSourceMode
+                        ? ['path' => '', 'name' => 'Registros fictícios', 'size' => 0, 'modified' => 0]
                         : ($uploadedSecondaryFile ? null : getEmployeeSourceFileMetadata($rhFile));
-                    $principalDismissedFileMetadata = $demoSourceMode
+                    $principalDismissedFileMetadata = $sampleSourceMode
                         ? ['path' => '', 'name' => 'Sem desligamentos fictícios', 'size' => 0, 'modified' => 0]
                         : ($uploadedSecondaryFile ? null : getEmployeeSourceFileMetadata($principalDismissedFilePath));
                     $secondaryFile = $secondaryFileMetadata['path'];
@@ -1540,11 +1540,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 $employee['fonte'] = 'Principal';
                                 return $employee;
                             },
-                            $demoSourceMode ? $demoSourceRecords['Principal'] : readRhStaffCsv($rhFile)
+                            $sampleSourceMode ? $sampleSourceRecords['Principal'] : readRhStaffCsv($rhFile)
                         );
                     $dismissedEmployees = [];
                     $dismissedImportStats = ['rows_with_data' => 0, 'valid_rows' => 0, 'skipped_rows' => 0];
-                    if (!$uploadedSecondaryFile && !$demoSourceMode) {
+                    if (!$uploadedSecondaryFile && !$sampleSourceMode) {
                         $dismissedEmployees = readRhStaffCsv($principalDismissedFilePath, $dismissedImportStats);
                         if ($dismissedImportStats['skipped_rows'] > 0) {
                             throw new RuntimeException(
@@ -1552,13 +1552,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             );
                         }
                     }
-                    if (!$demoSourceMode && !is_file($secondaryFile)) {
+                    if (!$sampleSourceMode && !is_file($secondaryFile)) {
                         throw new RuntimeException('A fonte complementar não está acessível. Verifique SECONDARY_STAFF_DIRECTORY e as permissões da conta do servidor web.');
                     }
-                    $secondaryImportStats = $demoSourceMode
+                    $secondaryImportStats = $sampleSourceMode
                         ? [
-                            'rows_with_data' => count($demoSourceRecords['Complementar']),
-                            'valid_rows' => count($demoSourceRecords['Complementar']),
+                            'rows_with_data' => count($sampleSourceRecords['Complementar']),
+                            'valid_rows' => count($sampleSourceRecords['Complementar']),
                             'skipped_rows' => 0,
                         ]
                         : [];
@@ -1567,8 +1567,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $employee['fonte'] = 'Complementar';
                             return $employee;
                         },
-                        $demoSourceMode
-                            ? $demoSourceRecords['Complementar']
+                        $sampleSourceMode
+                            ? $sampleSourceRecords['Complementar']
                             : readSecondaryStaffXlsx($secondaryFile, $secondaryImportStats)
                     );
                     $rhEmployees = array_merge($principalEmployees, $secondaryEmployees);
@@ -2236,7 +2236,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $message .= 'Nenhuma conta foi criada.';
                     $validationScanSummary = [
                         'created' => $created,
-                        'demo_mode' => false,
+                        'sample_mode' => false,
                         'matched' => $matched,
                         'pending' => $pendingAfterDetection,
                         'refreshed' => $refreshed,
@@ -3427,7 +3427,7 @@ if ($validationApprovedResult) {
 }
 
 $offboardingPending = [];
-$offboardingPendingResult = $validationTablesReady && !$employeeSourceDemoMode
+$offboardingPendingResult = $validationTablesReady && !$employeeSourceSampleMode
     ? $conn->query("SELECT p.id, p.usuario_id, p.primary_file, p.secondary_file,
             p.primary_modified, p.secondary_modified, p.motivo, p.ultima_varredura,
             u.nome, u.login, u.matricula, u.cpf
@@ -3441,7 +3441,7 @@ if ($offboardingPendingResult) {
         $offboardingPending[] = $row;
     }
     $offboardingPendingResult->free();
-} elseif ($validationTablesReady && !$employeeSourceDemoMode) {
+} elseif ($validationTablesReady && !$employeeSourceSampleMode) {
     error_log('Could not load pending employee offboarding reviews: ' . $conn->error);
     if ($message === '') {
         $message = 'Não foi possível carregar a fila de revisão de desligamentos.';
@@ -5790,7 +5790,7 @@ $conn->close();
                 <span class="user-import-icon" aria-hidden="true">⇧</span>
                 <span class="user-import-title">
                     <strong>Importação de usuários</strong>
-                    <small><?php echo $employeeSourceDemoMode ? 'Modo demo: validação com registros fictícios, sem fontes externas.' : 'Planilhas, detecção e validação de cadastros.'; ?></small>
+                    <small><?php echo $employeeSourceSampleMode ? 'Fonte local de referência: registros fictícios, sem consulta a fontes externas.' : 'Planilhas, detecção e validação de cadastros.'; ?></small>
                 </span>
                 <span class="user-import-toggle">
                     <span class="user-import-open-label">Abrir seção</span>
@@ -5814,7 +5814,7 @@ $conn->close();
                             <span class="secondary-upload-title">Arraste a planilha .xlsx ou clique para selecionar</span>
                             <span class="secondary-upload-filename" id="secondaryUploadFileName" aria-live="polite">Colunas: Matrícula, CPF, Nome, Cargo e Setor</span>
                         </label>
-                        <button type="submit" class="admin-overview-action" title="<?php echo $employeeSourceDemoMode ? 'Gera pendências fictícias sem acessar ou alterar contas existentes' : 'Analisa a planilha enviada ou, sem arquivo, consulta os arquivos configurados'; ?>" <?php echo $canDetectValidation ? '' : 'disabled'; ?>>Detectar novos</button>
+                        <button type="submit" class="admin-overview-action" title="<?php echo $employeeSourceSampleMode ? 'Gera pendências fictícias sem acessar ou alterar contas existentes' : 'Analisa a planilha enviada ou, sem arquivo, consulta os arquivos configurados'; ?>" <?php echo $canDetectValidation ? '' : 'disabled'; ?>>Detectar novos</button>
                     </form>
                     <button type="button" class="admin-overview-action" onclick="openModal('validationModal')">Pendências (<?php echo $validationCount; ?>)</button>
                 </div>
@@ -5822,9 +5822,9 @@ $conn->close();
             </div>
             <section class="offboarding-review-panel" aria-labelledby="offboardingReviewHeading">
                 <h3 id="offboardingReviewHeading">Revisão de possíveis desligamentos</h3>
-                <p><?php echo $employeeSourceDemoMode ? 'Desativada no modo de demonstração: nenhuma conta é inativada nem comparada com fontes externas.' : 'Quem aparece na lista de desligamentos é inativado automaticamente quando matrícula e usuário são únicos. Ausências ou ambiguidades ficam para validação manual.'; ?></p>
+                <p><?php echo $employeeSourceSampleMode ? 'Sem fonte de desligamentos configurada: nenhuma conta é inativada nem comparada com fontes externas.' : 'Quem aparece na lista de desligamentos é inativado automaticamente quando matrícula e usuário são únicos. Ausências ou ambiguidades ficam para validação manual.'; ?></p>
                 <?php if ($offboardingPending === []): ?>
-                    <p class="muted"><?php echo $employeeSourceDemoMode ? 'A simulação demo não cria nem processa revisões de desligamento.' : 'Nenhum funcionário aguarda revisão. Execute “Detectar novos” sem enviar planilha para comparar as duas fontes.'; ?></p>
+                    <p class="muted"><?php echo $employeeSourceSampleMode ? 'A validação com dados de referência não cria nem processa revisões de desligamento.' : 'Nenhum funcionário aguarda revisão. Execute “Detectar novos” sem enviar planilha para comparar as duas fontes.'; ?></p>
                 <?php else: ?>
                     <button type="button" class="admin-overview-action" onclick="openModal('offboardingModal')">
                         Revisar desligamentos (<?php echo count($offboardingPending); ?>)
@@ -6679,7 +6679,7 @@ $conn->close();
                         <span class="validation-scan-success-icon" aria-hidden="true">✓</span>
                         <div>
                             <h3 id="validationScanResultTitle">Verificação concluída</h3>
-                            <p><?php echo !empty($validationScanSummary['demo_mode']) ? 'Simulação com registros fictícios; nenhuma conta existente foi alterada.' : 'Resumo da leitura e sincronização das fontes de funcionários.'; ?></p>
+                            <p><?php echo !empty($validationScanSummary['sample_mode']) ? 'Simulação com registros fictícios; nenhuma conta existente foi alterada.' : 'Resumo da leitura e sincronização das fontes de funcionários.'; ?></p>
                         </div>
                     </div>
                     <button type="button" class="modal-close" aria-label="Fechar" onclick="closeModal('validationScanResultModal')">✕</button>
@@ -6701,7 +6701,7 @@ $conn->close();
                             <div class="validation-scan-source">
                                 <div class="validation-scan-source-header">
                                     <strong>Fonte principal</strong>
-                                    <span><?php echo !empty($validationScanSummary['demo_mode']) ? 'Amostra fictícia; sem consulta a arquivos externos' : ($validationScanSummary['uploaded_secondary'] ? 'Não consultada nesta verificação' : 'Arquivo principal e lista de desligados'); ?></span>
+                                    <span><?php echo !empty($validationScanSummary['sample_mode']) ? 'Amostra fictícia; sem consulta a arquivos externos' : ($validationScanSummary['uploaded_secondary'] ? 'Não consultada nesta verificação' : 'Arquivo principal e lista de desligados'); ?></span>
                                 </div>
                                 <?php if (!$validationScanSummary['uploaded_secondary']): ?>
                                     <div class="validation-scan-metrics">
@@ -6730,8 +6730,8 @@ $conn->close();
                         <section class="validation-scan-section" aria-labelledby="validationScanReviewTitle">
                             <h4 id="validationScanReviewTitle">Processamento e revisão</h4>
                             <div class="validation-scan-metrics">
-                                <div class="validation-scan-metric" data-tone="<?php echo $validationScanSummary['uploaded_secondary'] || !empty($validationScanSummary['demo_mode']) ? 'blue' : ($validationScanSummary['offboarding_queued'] > 0 ? 'amber' : 'blue'); ?>"><span class="validation-scan-metric-value"><?php echo $validationScanSummary['uploaded_secondary'] || !empty($validationScanSummary['demo_mode']) ? '—' : e((string)$validationScanSummary['offboarding_queued']); ?></span><span class="validation-scan-metric-label"><?php echo !empty($validationScanSummary['demo_mode']) ? 'Revisão desativada no modo demo' : ($validationScanSummary['uploaded_secondary'] ? 'Revisão de desligamentos não executada' : 'Incluídos para revisão manual'); ?></span></div>
-                                <div class="validation-scan-metric" data-tone="<?php echo $validationScanSummary['offboarding_pending'] === null ? 'blue' : ($validationScanSummary['offboarding_pending'] > 0 ? 'amber' : 'green'); ?>"><span class="validation-scan-metric-value"><?php echo $validationScanSummary['offboarding_pending'] === null ? '—' : e((string)$validationScanSummary['offboarding_pending']); ?></span><span class="validation-scan-metric-label"><?php echo !empty($validationScanSummary['demo_mode']) ? 'Desligamentos não consultados no modo demo' : 'Pendências de desligamento aguardando revisão'; ?></span></div>
+                                <div class="validation-scan-metric" data-tone="<?php echo $validationScanSummary['uploaded_secondary'] || !empty($validationScanSummary['sample_mode']) ? 'blue' : ($validationScanSummary['offboarding_queued'] > 0 ? 'amber' : 'blue'); ?>"><span class="validation-scan-metric-value"><?php echo $validationScanSummary['uploaded_secondary'] || !empty($validationScanSummary['sample_mode']) ? '—' : e((string)$validationScanSummary['offboarding_queued']); ?></span><span class="validation-scan-metric-label"><?php echo !empty($validationScanSummary['sample_mode']) ? 'Revisão desativada com dados de referência' : ($validationScanSummary['uploaded_secondary'] ? 'Revisão de desligamentos não executada' : 'Incluídos para revisão manual'); ?></span></div>
+                                <div class="validation-scan-metric" data-tone="<?php echo $validationScanSummary['offboarding_pending'] === null ? 'blue' : ($validationScanSummary['offboarding_pending'] > 0 ? 'amber' : 'green'); ?>"><span class="validation-scan-metric-value"><?php echo $validationScanSummary['offboarding_pending'] === null ? '—' : e((string)$validationScanSummary['offboarding_pending']); ?></span><span class="validation-scan-metric-label"><?php echo !empty($validationScanSummary['sample_mode']) ? 'Fonte de desligamentos não configurada' : 'Pendências de desligamento aguardando revisão'; ?></span></div>
                                 <div class="validation-scan-metric" data-tone="blue"><span class="validation-scan-metric-value"><?php echo e((string)$validationScanSummary['already_resolved']); ?></span><span class="validation-scan-metric-label">Validações anteriormente concluídas</span></div>
                                 <div class="validation-scan-metric" data-tone="<?php echo $validationScanSummary['source_conflicts'] > 0 ? 'amber' : 'blue'; ?>"><span class="validation-scan-metric-value"><?php echo e((string)$validationScanSummary['source_conflicts']); ?></span><span class="validation-scan-metric-label">Conflitos de identificadores/origem</span></div>
                                 <div class="validation-scan-metric" data-tone="<?php echo $validationScanSummary['principal_preferred_duplicates'] > 0 ? 'green' : 'blue'; ?>"><span class="validation-scan-metric-value"><?php echo e((string)$validationScanSummary['principal_preferred_duplicates']); ?></span><span class="validation-scan-metric-label">Duplicidades resolvidas em favor da fonte principal</span></div>
@@ -6742,7 +6742,7 @@ $conn->close();
                             <span class="validation-scan-final-icon" aria-hidden="true">✓</span>
                             <div>
                                 <strong>Processamento finalizado</strong>
-                                <p><?php echo !empty($validationScanSummary['demo_mode']) ? 'Nenhuma conta foi criada ou alterada. ' : 'Nenhuma conta foi criada. '; ?><?php echo $validationScanSummary['pending'] === null ? 'O total da fila de conferência não pôde ser consultado.' : ($validationScanSummary['pending'] === 0 ? 'Nenhuma pendência permanece aguardando conferência.' : 'Há pendências aguardando conferência na fila.'); ?><?php echo $validationScanSummary['secondary_skipped'] === 0 && $validationScanSummary['source_conflicts'] === 0 ? ' Nenhuma inconsistência foi identificada nos registros processados.' : ' Há registros que exigem atenção nos indicadores acima.' ?></p>
+                                <p><?php echo !empty($validationScanSummary['sample_mode']) ? 'Nenhuma conta foi criada ou alterada. ' : 'Nenhuma conta foi criada. '; ?><?php echo $validationScanSummary['pending'] === null ? 'O total da fila de conferência não pôde ser consultado.' : ($validationScanSummary['pending'] === 0 ? 'Nenhuma pendência permanece aguardando conferência.' : 'Há pendências aguardando conferência na fila.'); ?><?php echo $validationScanSummary['secondary_skipped'] === 0 && $validationScanSummary['source_conflicts'] === 0 ? ' Nenhuma inconsistência foi identificada nos registros processados.' : ' Há registros que exigem atenção nos indicadores acima.' ?></p>
                             </div>
                         </div>
                     <?php else: ?>
@@ -6945,8 +6945,8 @@ $conn->close();
                         throw new Error(result.message || 'Falha ao verificar os arquivos das fontes de funcionários.');
                     }
 
-                    if (result.demo_mode) {
-                        status.textContent = 'Modo demo ativo: nenhuma fonte externa será consultada automaticamente.';
+                    if (result.sample_mode) {
+                        status.textContent = 'Usando dados de referência; nenhuma fonte externa será consultada automaticamente.';
                         return;
                     }
 

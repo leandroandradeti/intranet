@@ -9,7 +9,7 @@ Há dois sistemas lógicos no mesmo deploy:
 1. **Intranet**: login, sessão, dashboard, catálogo de sistemas, comunicados, administração de usuários e controles de acesso.
 2. **Recursos Humanos**: formulários de solicitações, consulta, aprovação, relatórios e apoio à sincronização/cadastro de funcionários.
 
-As áreas compartilham o runtime PHP e a sessão. A configuração do banco é local e carregada de `.env`; os fluxos de RH usam dados demonstrativos por padrão. `includes/` contém helpers reutilizados, mas páginas de negócio extensas ainda concentram apresentação, acesso a dados e regras de fluxo na mesma unidade. `modulo_rh.php`, `admin_users.php`, `index.php` e páginas de consulta/aprovação estão entre os arquivos maiores.
+As áreas compartilham o runtime PHP e a sessão. A configuração do banco é local e carregada de `.env`; os fluxos de RH usam dados fictícios de referência quando não há fontes locais configuradas. `includes/` contém helpers reutilizados, mas páginas de negócio extensas ainda concentram apresentação, acesso a dados e regras de fluxo na mesma unidade. `modulo_rh.php`, `admin_users.php`, `index.php` e páginas de consulta/aprovação estão entre os arquivos maiores.
 
 ## Organização existente por responsabilidade
 
@@ -29,7 +29,7 @@ As áreas compartilham o runtime PHP e a sessão. A configuração do banco é l
 | `qa/` | Configurações de k6 e OWASP ZAP. |
 | `data/private/` | CSV e planilha de importação locais; ignorados pelo Git e protegidos contra acesso HTTP. |
 | `shared/theme/` | Folha de estilos local para as preferências de tema. |
-| `docs/` | Arquitetura, QA, controles de segurança e fluxogramas demonstrativos. |
+| `docs/` | Arquitetura, QA, controles de segurança e fluxos de negócio. |
 | `uploads/`, `logs/`, `backups/` | Dados operacionais que precisam de acesso restrito e política de retenção. |
 | `vendor/`, `node_modules/` | Dependências instaladas pelo Composer e npm; não são código-fonte do produto. |
 
@@ -43,7 +43,7 @@ Arquivos na raiz como `composer.json`, `composer.lock`, `package.json`, `package
 - A configuração do banco é centralizada em `includes/AppConfig.php` e carregada de `.env`.
 - Os testes existentes cobrem helpers e sintaxe PHP; Playwright cobre principalmente o dashboard. Não há evidência nesta suíte de regressão completa do ciclo de RH.
 - As páginas de negócio mais antigas ainda são monolíticas e misturam UI, autorização, acesso ao banco e regras de negócio; organizar arquivos não as transforma, por si só, em Clean Architecture.
-- A tela de login legada `loginlogsystem.php` foi removida do portfólio; a autenticação disponível usa somente hashes de senha.
+- A tela de login legada `loginlogsystem.php` foi removida; a autenticação disponível usa somente hashes de senha.
 - Pastas de dependências e resultados de testes são artefatos locais gerados, não código versionado do produto.
 
 ## Decisões desta reorganização

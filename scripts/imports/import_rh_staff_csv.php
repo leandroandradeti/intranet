@@ -17,7 +17,7 @@ if ($handle === false) {
     exit(1);
 }
 
-echo "Importador demonstrativo: nenhum dado corporativo foi embutido." . PHP_EOL;
+echo "Importador de RH: nenhum dado corporativo está incluído." . PHP_EOL;
 while (($row = fgetcsv($handle)) !== false) {
     if (is_array($row) && count($row) >= 2) {
         echo implode(';', array_slice($row, 0, 2)) . PHP_EOL;

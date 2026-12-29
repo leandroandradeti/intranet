@@ -2,36 +2,37 @@
 
 declare(strict_types=1);
 
-function isEmployeeSourceDemoMode(): bool
+function isEmployeeSourceSampleMode(): bool
 {
-    return appIsLocalEnvironment()
-        && strtolower(trim(appEnv('EMPLOYEE_SOURCE_MODE', 'demo'))) === 'demo';
+    $sourceMode = strtolower(trim(appEnv('EMPLOYEE_SOURCE_MODE', 'sample')));
+
+    return appIsLocalEnvironment() && $sourceMode === 'sample';
 }
 
-function getDemoEmployeeSourceRecords(): array
+function getSampleEmployeeSourceRecords(): array
 {
     return [
         'Principal' => [
             [
                 'cpf' => '00000000001',
-                'matricula' => 'DEMO-PRIMARY-0001',
+                'matricula' => 'SAMPLE-PRIMARY-0001',
                 'nome' => 'Pessoa Fictícia Principal',
-                'cargo' => 'Função demonstrativa',
-                'email' => 'principal.demo@example.test',
-                'estabelecimento' => 'Unidade demonstrativa',
-                'setor' => 'Operações demo',
+                'cargo' => 'Função fictícia',
+                'email' => 'principal.sample@example.test',
+                'estabelecimento' => 'Unidade fictícia',
+                'setor' => 'Operações de referência',
                 'data_admissao' => '2025-01-01',
             ],
         ],
         'Complementar' => [
             [
                 'cpf' => '00000000002',
-                'matricula' => 'DEMO-SRC2-0001',
+                'matricula' => 'SAMPLE-SRC2-0001',
                 'nome' => 'Pessoa Fictícia Complementar',
-                'cargo' => 'Função demonstrativa',
-                'email' => 'secondary.demo@example.test',
-                'estabelecimento' => 'Unidade demonstrativa',
-                'setor' => 'Operações demo',
+                'cargo' => 'Função fictícia',
+                'email' => 'secondary.sample@example.test',
+                'estabelecimento' => 'Unidade fictícia',
+                'setor' => 'Operações de referência',
                 'endereco' => 'Endereço fictício',
                 'data_admissao' => null,
             ],

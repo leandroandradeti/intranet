@@ -7,4 +7,4 @@ if (PHP_SAPI !== 'cli') {
     exit('Este utilitario somente pode ser executado pela linha de comando.');
 }
 
-echo "Utilitario demonstrativo: use admin_users.php para alterar niveis ficticios." . PHP_EOL;
+echo "Use admin_users.php para administrar os níveis de acesso." . PHP_EOL;

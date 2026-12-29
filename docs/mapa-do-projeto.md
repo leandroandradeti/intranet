@@ -1,26 +1,27 @@
 # Mapa do projeto
 
-Aplicação PHP para execução local e apresentação em portfólio. Os adaptadores
-HTTP estão em `public/`, as implementações em `app/Http/` e a configuração
-local fica em `.env` (não versionado). A edição demonstrativa usa dados fictícios
-e não depende de serviços externos.
+Aplicação PHP para centralizar acessos, administração interna e processos de
+Recursos Humanos. Os adaptadores HTTP estão em `public/`, as implementações em
+`app/Http/` e a configuração local fica em `.env` (não versionado). Dados de
+referência são usados onde fontes locais ou integrações ainda não foram
+configuradas.
 
 ## Componentes principais
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| `public/` | Adaptadores HTTP para login, dashboard, administração e fluxos demonstrativos. |
+| `public/` | Adaptadores HTTP para login, dashboard, administração e processos internos. |
 | `app/Http/Shared/` | Sessão, autenticação, autorização e funções compartilhadas. |
 | `app/Http/Intranet/` | Dashboard e administração de usuários/permissões. |
-| `app/Http/RecursosHumanos/` | Fluxos demonstrativos de solicitação, consulta e aprovação. |
+| `app/Http/RecursosHumanos/` | Solicitações, consultas e aprovações de Recursos Humanos. |
 | `includes/` | Configuração de ambiente, conexão ao banco e helpers reutilizados. |
 | `shared/theme/` | Folha de estilos local para os temas da interface. |
 | `scripts/` | Inicialização local, migrações e tarefas CLI. |
-| `sql/` | Esquemas e migrações do banco de demonstração. |
+| `sql/` | Esquemas e migrações do banco da aplicação. |
 | `tests/` | Testes PHPUnit e Playwright. |
 | `qa/` | Configurações de testes de carga e análise dinâmica. |
 | `data/private/`, `uploads/`, `logs/`, `backups/` | Pastas locais protegidas e não destinadas ao versionamento. |
-| `docs/` | Arquitetura, instruções e notas da edição de portfólio. |
+| `docs/` | Arquitetura, instruções e decisões do projeto. |
 
 O `.htaccess` mantém as URLs públicas e encaminha páginas PHP para os
 adaptadores em `public/`. As pastas internas são bloqueadas para acesso HTTP
@@ -32,10 +33,10 @@ explicitamente permitidos e páginas PHP presentes em `public/`.
 | Rota | Responsabilidade |
 | --- | --- |
 | `intranet_login.php`, `logout.php` | Autenticação e encerramento da sessão. |
-| `index.php` | Dashboard, indicadores e notícias demonstrativas. |
+| `index.php` | Dashboard, indicadores e comunicados. |
 | `admin_users.php`, `permissoes.php` | Administração de usuários e permissões. |
-| `modulo_rh.php`, `consultar_solicitacoes_rh.php` | Fluxo demonstrativo de solicitações. |
-| `aprovar_solicitacoes_rh.php`, `relatorios_historico.php` | Aprovação e relatórios demonstrativos. |
+| `modulo_rh.php`, `consultar_solicitacoes_rh.php` | Solicitações e consultas de RH. |
+| `aprovar_solicitacoes_rh.php`, `relatorios_historico.php` | Aprovações e relatórios de RH. |
 
 As demais rotas são adaptadores de suporte ou compatibilidade. Consulte os
 arquivos em `public/` e `app/Http/` antes de adicionar ou publicar novos fluxos.
@@ -43,7 +44,7 @@ arquivos em `public/` e `app/Http/` antes de adicionar ou publicar novos fluxos.
 ## Desenvolvimento local
 
 Copie `.env.example` para `.env` e configure um banco descartável. O script
-`scripts/setup_local.php` recria as tabelas demonstrativas; execute-o apenas
+`scripts/setup_local.php` recria as tabelas da aplicação; execute-o apenas
 depois de confirmar que o banco selecionado não contém dados a preservar.
 Nunca inclua `.env`, dados operacionais, exports ou arquivos temporários no Git.
 

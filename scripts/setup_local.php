@@ -174,14 +174,14 @@ $server->query(
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
 );
 
-$adminLogin = appEnv('PORTFOLIO_ADMIN_LOGIN', 'admin');
-$adminPasswordPlain = appEnv('PORTFOLIO_ADMIN_PASSWORD', '');
+$adminLogin = appEnv('INTRANET_ADMIN_LOGIN', 'admin');
+$adminPasswordPlain = appEnv('INTRANET_ADMIN_PASSWORD', '');
 if ($adminPasswordPlain === '') {
     $adminPasswordPlain = bin2hex(random_bytes(10));
 }
 $adminPassword = password_hash($adminPasswordPlain, PASSWORD_DEFAULT);
-$demoCpf = (string)random_int(10000000000, 99999999999);
-$demoCpfPassword = password_hash($demoCpf, PASSWORD_DEFAULT);
+$sampleCpf = (string)random_int(10000000000, 99999999999);
+$sampleCpfPassword = password_hash($sampleCpf, PASSWORD_DEFAULT);
 $fullPermissions = json_encode([
     'horas_extras' => ['access' => '1', 'view' => '1', 'approve' => '1', 'manage' => '1'],
     'justificativa' => ['access' => '1', 'view' => '1', 'approve' => '1', 'manage' => '1'],
@@ -191,7 +191,7 @@ $fullPermissions = json_encode([
     'central' => ['access' => '1', 'manage' => '1'],
     'admin_users' => ['access' => '1', 'manage' => '1'],
 ], JSON_UNESCAPED_UNICODE);
-$demoPermissions = json_encode([
+$samplePermissions = json_encode([
     'horas_extras' => ['access' => '1', 'view' => '1', 'create' => '1'],
     'justificativa' => ['access' => '1', 'view' => '1', 'create' => '1'],
     'troca_turno' => ['access' => '1', 'view' => '1', 'create' => '1'],
@@ -207,7 +207,7 @@ $statement = $server->prepare(
 
 $adminMatricula = '0001';
 $adminAlias = 'admin';
-$adminName = 'Administrador Demo';
+$adminName = 'Administrador da Intranet';
 $adminEmail = 'user@example.test';
 $adminLevel = 5;
 $statement->bind_param(
@@ -224,12 +224,12 @@ $statement->bind_param(
 $statement->execute();
 $statement->close();
 
-$demoLogin = 'demo';
-$demoMatricula = '1001';
-$demoAlias = 'usuario-demo';
-$demoName = 'Usuário Demonstrativo';
-$demoEmail = 'user@example.test';
-$demoLevel = 1;
+$sampleLogin = 'usuario-teste';
+$sampleMatricula = '1001';
+$sampleAlias = 'usuario-teste';
+$sampleName = 'Usuário de teste';
+$sampleEmail = 'user@example.test';
+$sampleLevel = 1;
 $statement = $server->prepare(
     'INSERT INTO usuarios (login, matricula, login_alias, nome, email, senha, ativo, nivel, funcionario, permissions)
      VALUES (?, ?, ?, ?, ?, ?, 1, ?, 1, ?)
@@ -238,24 +238,24 @@ $statement = $server->prepare(
 );
 $statement->bind_param(
     'ssssssis',
-    $demoLogin,
-    $demoMatricula,
-    $demoAlias,
-    $demoName,
-    $demoEmail,
-    $demoCpfPassword,
-    $demoLevel,
-    $demoPermissions
+    $sampleLogin,
+    $sampleMatricula,
+    $sampleAlias,
+    $sampleName,
+    $sampleEmail,
+    $sampleCpfPassword,
+    $sampleLevel,
+    $samplePermissions
 );
 $statement->execute();
 $statement->close();
 
 $fictionalUsers = [
-    ['gestor.demo', '2001', 'Gestor Demonstrativo', 'user@example.test', 7, 'Gestor de Departamento', $demoPermissions],
-    ['supervisor.demo', '3001', 'Supervisor Demonstrativo', 'user@example.test', 4, 'Supervisor', $demoPermissions],
-    ['rh.demo', '4001', 'Analista RH Demonstrativo', 'user@example.test', 6, 'Recursos Humanos', $fullPermissions],
-    ['colaborador.demo', '5001', 'Colaborador Demonstrativo', 'user@example.test', 1, 'Colaborador', $demoPermissions],
-    ['restrito.demo', '6001', 'Usuário Restrito Demonstrativo', 'user@example.test', 1, 'Colaborador', '{}'],
+    ['gestor.teste', '2001', 'Gestor de teste', 'user@example.test', 7, 'Gestor de Departamento', $samplePermissions],
+    ['supervisor.teste', '3001', 'Supervisor de teste', 'user@example.test', 4, 'Supervisor', $samplePermissions],
+    ['rh.teste', '4001', 'Analista de RH de teste', 'user@example.test', 6, 'Recursos Humanos', $fullPermissions],
+    ['colaborador.teste', '5001', 'Colaborador de teste', 'user@example.test', 1, 'Colaborador', $samplePermissions],
+    ['restrito.teste', '6001', 'Usuário restrito de teste', 'user@example.test', 1, 'Colaborador', '{}'],
 ];
 
 $fictionalStatement = $server->prepare(
@@ -289,7 +289,7 @@ $fictionalStatement->close();
 
 $adminLoginEscaped = $server->real_escape_string($adminLogin);
 $adminId = (int)$server->query("SELECT id FROM usuarios WHERE login = '$adminLoginEscaped'")->fetch_assoc()['id'];
-$demoId = (int)$server->query("SELECT id FROM usuarios WHERE login = 'demo'")->fetch_assoc()['id'];
+$sampleId = (int)$server->query("SELECT id FROM usuarios WHERE login = 'usuario-teste'")->fetch_assoc()['id'];
 
 $server->query(
     "INSERT IGNORE INTO sistemas_dashboard (nome, descricao, url, icone, access_key, status_manual) VALUES
@@ -315,7 +315,7 @@ if ($systemRows) {
         $accessStatement->bind_param('is', $adminId, $systemKey);
         $accessStatement->execute();
         if (in_array($systemKey, ['dashboard', 'chamados_ti', 'solicitacao_rh'], true)) {
-            $accessStatement->bind_param('is', $demoId, $systemKey);
+            $accessStatement->bind_param('is', $sampleId, $systemKey);
             $accessStatement->execute();
         }
     }
@@ -323,9 +323,9 @@ if ($systemRows) {
 }
 
 echo "Banco local preparado com sucesso: {$config['database']}" . PHP_EOL;
-echo "Usuários demo:" . PHP_EOL;
+echo "Usuários de teste:" . PHP_EOL;
 echo "  {$adminLogin} / {$adminPasswordPlain}" . PHP_EOL;
-echo "  demo / {$demoCpf}" . PHP_EOL;
+echo "  usuario-teste / {$sampleCpf}" . PHP_EOL;
 foreach ($generatedFictionalPasswords as $login => $password) {
     echo "  {$login} / {$password}" . PHP_EOL;
 }

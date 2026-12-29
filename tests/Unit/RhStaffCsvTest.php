@@ -17,7 +17,7 @@ final class RhStaffCsvTest extends TestCase
         self::assertTrue(mkdir($olderDirectory));
         self::assertTrue(mkdir($newerDirectory));
         $olderPath = $olderDirectory . DIRECTORY_SEPARATOR . 'funcionarios-antigos.xlsx';
-        $newerPath = $newerDirectory . DIRECTORY_SEPARATOR . 'Lista Demonstrativa.xlsx';
+        $newerPath = $newerDirectory . DIRECTORY_SEPARATOR . 'Lista de referência.xlsx';
         $temporaryPath = $directory . DIRECTORY_SEPARATOR . '~$planilha.xlsx';
         $unsupportedPath = $directory . DIRECTORY_SEPARATOR . 'nao-suportado.xls';
 

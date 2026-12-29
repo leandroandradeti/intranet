@@ -1,15 +1,11 @@
-# Intranet
+# Intranet | Internal Access and HR
 
-![Demonstration intranet dashboard preview](docs/portfolio-preview.png)
+![Intranet dashboard](docs/intranet-preview.png)
 
-A server-rendered PHP intranet for employee access, departmental administration,
-dashboard systems, human resources requests, approvals, reports, and internal
-operations.
-
-The repository is primarily a portfolio and local demonstration environment.
-It uses fictional or locally configured employee data by default. External
-systems are not required for the base application, and cards may expose
-demonstration behavior instead of navigating to a real destination.
+An internal platform for managing system access, employee communications, user
+administration, and human resources workflows. Configure it for each
+organization; where an integration or destination is missing, the dashboard
+identifies it and uses reference data where appropriate.
 
 ## Overview
 
@@ -19,11 +15,11 @@ Intranet provides:
 - A central dashboard for internal systems, announcements, attachments, and
   user favorites.
 - Role and permission-based administration of users and departments.
-- Demonstration workflows for overtime, absence justification, shift changes,
-  external services, approvals, and historical reports.
+- Overtime and absence requests, shift changes, external-service requests,
+  approvals, and historical reports.
 - Local administration tools for validating and synchronizing employee data.
-- Light, dark, and colored themes stored with a safe fallback for the
-  demonstration environment.
+- Light, dark, and colored themes, with safe defaults when no user preference
+  is saved.
 
 The application uses PHP server-rendered pages, Apache rewrite rules for
 backward-compatible URLs, MySQL/MariaDB through `mysqli`, HTML/CSS/JavaScript,
@@ -57,7 +53,7 @@ and PHPUnit and Playwright for automated checks.
 - Administrative review before detected employee changes become active.
 - Operational logs and request-history views.
 
-### Human resources demonstrations
+### Human resources
 
 - Overtime requests and approvals.
 - Absence justification requests.
@@ -112,7 +108,7 @@ flowchart TD
 | `public/` | Backward-compatible HTTP entry adapters |
 | `app/Http/Shared/` | Authentication, sessions, authorization, and shared routes |
 | `app/Http/Intranet/` | Dashboard and intranet administration |
-| `app/Http/RecursosHumanos/` | Demonstration human resources workflows |
+| `app/Http/RecursosHumanos/` | Human resources request and approval workflows |
 | `app/Http/Legado/` | Legacy implementations retained for compatibility |
 | `includes/` | Environment loading, database access, authorization, and helpers |
 | `shared/theme/` | Shared theme CSS |
@@ -151,13 +147,13 @@ its adapter in `public/` and implementation in `app/Http/`.
 ## Database
 
 MySQL/MariaDB is the source of truth for users, authentication, departments,
-roles, permissions, dashboard settings, themes, human resources requests,
-approval stages, and demonstrations.
+roles, permissions, dashboard settings, themes, human resources requests, and
+approval stages.
 
 Database configuration is loaded from environment variables and a local `.env`
-file. The setup script recreates demonstration tables and may delete data
-configured in the selected database. Use only a disposable local database until
-the operation has been reviewed and explicitly approved.
+file. The setup script recreates application tables and may delete data in the
+selected database. Use only a disposable local database until the operation
+has been reviewed and explicitly approved.
 
 The SQL directory includes:
 
@@ -184,9 +180,9 @@ and must not be committed.
 | `DB_PASS` | Database password | Yes |
 | `DB_NAME` | Database name | No |
 | `DB_PORT` | Database port | No |
-| `PORTFOLIO_ADMIN_LOGIN` | Initial local administrator login | Yes in production |
-| `PORTFOLIO_ADMIN_PASSWORD` | Initial local administrator password | Yes |
-| `EMPLOYEE_SOURCE_MODE` | `demo` or `files` employee source mode | No |
+| `INTRANET_ADMIN_LOGIN` | Initial local administrator login | Yes in production |
+| `INTRANET_ADMIN_PASSWORD` | Initial local administrator password | Yes |
+| `EMPLOYEE_SOURCE_MODE` | `sample` or `files` employee source mode | No |
 | `PRIMARY_STAFF_CSV_PATH` | Primary local employee CSV | No |
 | `PRIMARY_TERMINATED_STAFF_CSV_PATH` | Terminated employee CSV | No |
 | `SECONDARY_STAFF_DIRECTORY` | Secondary employee file directory | No |
@@ -231,10 +227,10 @@ Copy-Item .env.example .env
 ```
 
 Configure only the disposable local database and explicit local QA credentials
-in `.env`. In a portfolio environment, keep the server bound to localhost and
-create a strong local administrator password.
+in `.env`. Keep the local server bound to localhost and create a strong
+administrator password.
 
-Initialize the demonstration database:
+Initialize the local database:
 
 ```powershell
 C:\xampp\php\php.exe scripts\setup_local.php
@@ -336,9 +332,9 @@ ZAP is currently informational and does not fail CI when findings are reported.
 
 ### Employee data
 
-By default, employee validation uses fictional demonstration records and does
-not read external files or automatically alter accounts. To use local files,
-set `EMPLOYEE_SOURCE_MODE=files` and configure the source paths in `.env`.
+By default, employee validation uses fictional reference records and does not
+read external files or automatically alter accounts. To use local files, set
+`EMPLOYEE_SOURCE_MODE=files` and configure the source paths in `.env`.
 
 Detected records create pending work or updates; administrative approval remains
 required before applying changes.
@@ -374,11 +370,12 @@ Before deployment:
 
 - The PHP code includes both extracted implementations and legacy
   monolithic pages.
-- Human resources behavior is part of a demonstration or portfolio workflow
-  and should not be treated as a production compliance system.
+- Human resources workflows require organization-specific review and must not
+  be treated as a production compliance system without that review.
 - The repository does not include a complete production deployment,
   certificate setup, or external identity provider.
-- Dashboard destinations may be demonstration cards rather than live systems.
+- Some dashboard destinations still need their addresses and permissions
+  configured before they can be opened.
 - CSP is currently report-only.
 - Automated tests cover important helpers and browser paths, but do not
   constitute a complete production regression suite.
@@ -387,7 +384,7 @@ Before deployment:
 
 - [Architecture](docs/arquitetura.md)
 - [Project map](docs/mapa-do-projeto.md)
-- [Portfolio edition report](docs/PORTFOLIO_EDITION_REPORT.md)
+- [Intranet implementation report](docs/relatorio-intranet.md)
 - [SQL schemas and migrations](sql/)
 
 ## Contributing

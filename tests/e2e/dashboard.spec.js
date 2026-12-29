@@ -22,14 +22,14 @@ test.describe('Dashboard da intranet', () => {
     expect(responses[4].headers()['content-type']).toContain('text/css');
   });
 
-  test('mantém os cartões demonstrativos no dashboard e abre somente o modal', async ({ authenticatedPage }) => {
+  test('mantém acessos não configurados no dashboard e abre somente o aviso', async ({ authenticatedPage }) => {
     const card = authenticatedPage.locator('.module-card').first();
     const title = (await card.locator('.module-title').textContent()).trim();
     const pageUrl = authenticatedPage.url();
 
     await card.click();
 
-    const dialog = authenticatedPage.getByRole('dialog', { name: 'Modulo demonstrativo' });
+    const dialog = authenticatedPage.getByRole('dialog', { name: 'Acesso indisponível' });
     await expect(dialog).toBeVisible();
     await dialog.evaluate(async (element) => {
       await Promise.all(element.getAnimations().map((animation) => animation.finished));
@@ -40,9 +40,9 @@ test.describe('Dashboard da intranet', () => {
     expect(viewport).not.toBeNull();
     expect(dialogBox.x + dialogBox.width / 2).toBeCloseTo(viewport.width / 2, 0);
     expect(dialogBox.y + dialogBox.height / 2).toBeCloseTo(viewport.height / 2, 0);
-    await expect(dialog).toHaveCSS('animation-name', 'demo-module-enter');
-    await expect(dialog).toContainText(`${title} é um módulo demonstrativo.`);
-    await expect(dialog).toContainText('Adicione seus sistemas à Intranet centralizada');
+    await expect(dialog).toHaveCSS('animation-name', 'sample-module-enter');
+    await expect(dialog).toContainText(`O acesso a ${title} ainda não está configurado nesta Intranet.`);
+    await expect(dialog).toContainText('Solicite à equipe responsável');
     await expect(dialog.getByRole('link')).toHaveCount(0);
     expect(authenticatedPage.url()).toBe(pageUrl);
 
@@ -50,7 +50,7 @@ test.describe('Dashboard da intranet', () => {
     await expect(dialog).not.toBeVisible();
   });
 
-  test('não mantém páginas próprias para os módulos demonstrativos', async ({ request }) => {
+  test('não mantém páginas próprias para acessos não configurados', async ({ request }) => {
     const moduleRoutes = [
       'chamados/',
       'ehs/',
@@ -94,7 +94,7 @@ test.describe('Dashboard da intranet', () => {
     await expect(indicatorCards.first()).toBeVisible();
     await expect(indicatorCards).toHaveCount(await authenticatedPage.locator('.module-card').count());
     for (const badge of await badges.all()) {
-      await expect(badge).toHaveText('DEMO');
+      await expect(badge).toHaveText('AMOSTRA');
     }
 
     const minimumHeight = await indicatorCards.first().evaluate((card) => (
@@ -103,29 +103,29 @@ test.describe('Dashboard da intranet', () => {
     expect(minimumHeight).toBeLessThan(80);
   });
 
-  test('exibe comunicados de demonstração quando não há publicações', async ({ authenticatedPage }) => {
+  test('exibe comunicados de referência quando não há publicações', async ({ authenticatedPage }) => {
     const publishedAnnouncements = authenticatedPage.locator(
       '#noticias .announcement-feature[data-announcement-id], #noticias .announcement-item[data-announcement-id]'
     );
-    const demoAnnouncements = authenticatedPage.locator('#noticias .announcement-demo-item');
+    const sampleAnnouncements = authenticatedPage.locator('#noticias .announcement-sample-item');
 
     if (await publishedAnnouncements.count() > 0) {
-      await expect(demoAnnouncements).toHaveCount(0);
+      await expect(sampleAnnouncements).toHaveCount(0);
       return;
     }
 
-    await expect(demoAnnouncements).toHaveCount(3);
-    await expect(authenticatedPage.locator('#noticias .announcement-demo-note')).toBeVisible();
-    await expect(demoAnnouncements.locator('.announcement-type')).toHaveText(['Demo', 'Demo', 'Demo']);
+    await expect(sampleAnnouncements).toHaveCount(3);
+    await expect(authenticatedPage.locator('#noticias .announcement-sample-note')).toBeVisible();
+    await expect(sampleAnnouncements.locator('.announcement-type')).toHaveText(['Amostra', 'Amostra', 'Amostra']);
   });
 
-  test('abre aviso demonstrativo ao selecionar mudança de senha', async ({ authenticatedPage }) => {
+  test('informa que mudança de senha está indisponível', async ({ authenticatedPage }) => {
     await authenticatedPage.locator('.user-info').click();
     await authenticatedPage.getByRole('button', { name: /Mudar senha/ }).click();
 
     const dialog = authenticatedPage.getByRole('dialog', { name: /Alteração de senha/ });
     await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('desativada nesta demonstração');
+    await expect(dialog).toContainText('não está habilitada nesta instalação');
     await dialog.getByRole('button', { name: 'Entendi' }).click();
     await expect(dialog).not.toBeVisible();
   });
@@ -162,7 +162,7 @@ test.describe('Dashboard da intranet', () => {
     await expect(authenticatedPage.locator('.module-item:visible .favorite-toggle')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('cartão do RH também abre o modal demonstrativo', async ({ authenticatedPage }) => {
+  test('cartão de RH também informa quando o acesso não está configurado', async ({ authenticatedPage }) => {
     const rhCard = authenticatedPage.locator('.module-card').filter({ hasText: 'Recursos Humanos' });
     await expect(rhCard).toHaveAttribute('type', 'button');
     await expect(rhCard).toHaveAttribute('aria-haspopup', 'dialog');
